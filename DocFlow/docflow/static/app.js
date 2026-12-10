@@ -1,6 +1,13 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+let mappingMode = false;
+let openingJob = null;
+function setMappingView(value){
+  mappingMode=value;document.body.classList.toggle('document-mode',!value);
+  const mode=$('mappingMode');
+  if(mode){mode.textContent=value?'Вернуться к документу':'Связи разделов';mode.setAttribute('aria-pressed',String(value));}
+}
 const elem = (tag, cls, txt) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -295,6 +302,18 @@ function makeCard(d, index, isSource) {
         drawSoon();
       };
       row.onclick = () => {
+        if (!mappingMode) {
+          api('docs/'+d.id+'/sections/'+h.id).then(preview=>{
+            const left=$('left');
+            left.querySelector('.source-preview')?.remove();
+            const panel=elem('section','source-preview citations');
+            const close=elem('button','','Закрыть');close.onclick=()=>panel.remove();
+            panel.append(close,elem('h3','',h.text),elem('p','',preview.text));
+            if(preview.truncated)panel.append(elem('small','','Показано начало раздела.'));
+            left.prepend(panel);
+          }).catch(report);
+          return;
+        }
         if (pinnedConnection?.source === d.id && pinnedConnection.head === h.id) {
           pinnedConnection = hoveredConnection = null;
           selected = picked = null;
@@ -376,8 +395,37 @@ function render() {
   left.replaceChildren();
   right.replaceChildren();
   if (sources.length) sources.forEach((d, i) => left.append(makeCard(d, i, true)));else left.append(zone(true));
-  if (target) right.append(makeCard(target, 0, false));else right.append(zone(false));
-  if (target) window.DocumentEditor?.show(target, right);
+  if (mappingMode) {
+    window.DocumentEditor?.hide();
+    if (target) right.append(makeCard(target,0,false));else right.append(zone(false));
+  } else if (target) {
+    const editingDocument=target;
+    window.DocumentEditor?.show(editingDocument,right,{
+      getSources:()=>sources,
+      onSaved:result=>{
+        if(target?.id===editingDocument.id)target.headers=result.headers||target.headers;
+        for(const source of sources)if(source.id===editingDocument.id)source.headers=result.headers||source.headers;
+        if(result.heading_remap){
+          links=links.flatMap(link=>{
+            const next={...link};
+            if(next.source===editingDocument.id){if(result.heading_remap[String(next.head)]===undefined)return [];next.head=result.heading_remap[String(next.head)];}
+            if(target?.id===editingDocument.id){
+              if(result.heading_remap[String(next.target)]===undefined)return [];
+              next.target=result.heading_remap[String(next.target)];
+            }
+            return [next];
+          });
+        }
+        if(result.project_revision)window.WorkspaceUI?.adoptRevision(result.project_revision);
+        save();
+      }
+    }).catch(report);
+  } else {
+    const empty=elem('div','document-empty');
+    const create=elem('button','primary','Создать документ');create.onclick=()=>createDocument();
+    const upload=elem('button','','Открыть DOCX');upload.onclick=()=>$('inDst').click();
+    empty.append(elem('h2','','Итоговый документ'),elem('p','','Создайте документ или откройте DOCX. Выделите текст в редакторе, чтобы найти его источники.'),create,upload);right.append(empty);
+  }
   left.scrollTop = scroll[0];
   right.scrollTop = scroll[1];
   $('sourceCount').textContent = sources.length;
@@ -409,6 +457,7 @@ function drawSoon() {
 function draw() {
   const layer = $('wires');
   layer.replaceChildren();
+  if (!mappingMode) return;
   const board = layer.getBoundingClientRect();
   function end(row, doc, left) {
     const lane = $(left ? 'left' : 'right').getBoundingClientRect(),
@@ -623,6 +672,7 @@ $('serverForm').onsubmit = event => {
   location.assign($('serverUrl').value.trim());
 };
 window.addEventListener('keydown', e => {
+  if (!mappingMode || e.target.isContentEditable || e.target.closest('textarea,input,select')) return;
   if (document.querySelector('dialog[open]')) return;
   if (e.key === 'Delete' && picked) {
     deleteLink(picked);
@@ -799,17 +849,19 @@ $('settingsForm').onsubmit = e => {
   $('configDlg').close();
 };
 $('run').onclick = async () => {
+  try { await window.DocumentEditor?.flush(); } catch(e) { report(e); return; }
   busy = true;
   render();
   try {
-    await post('jobs', {
+    const started = await post('jobs', {
       sources: sources.map(d => d.id),
       template: target.id,
       links,
       service: links.every(l => l.rule === 'direct') ? {} : settings
     });
+    openingJob=started.id;
     await refreshJobs();
-    $('resultsPanel').open = true;
+    $('resultsPanel').open = openingJob!==null;
   } catch (e) {
     report(e);
   } finally {
@@ -826,6 +878,14 @@ const statusText = {
 async function refreshJobs() {
   const data = await api('jobs'),
     host = $('jobs');
+  const ready=data.find(job=>job.id===openingJob && job.status==='done');
+  if(ready){
+    openingJob=null;
+    target=await api('jobs/'+ready.id+'/edit',{method:'POST'});
+    setMappingView(false);
+    $('resultsPanel').open=false;
+    stateChanged();
+  }
   host.replaceChildren();
   $('jobCount').textContent = data.length;
   if (!data.length) {
@@ -851,6 +911,8 @@ async function refreshJobs() {
       edit.onclick = async () => {
         try {
           target = await api('jobs/' + j.id + '/edit', {method:'POST'});
+          setMappingView(false);
+          $('resultsPanel').open=false;
           stateChanged();
         } catch(e) { report(e); }
       };
@@ -1090,6 +1152,11 @@ async function init() {
   const projectState = await window.WorkspaceUI?.init();
   if (window.WorkspaceUI?.needsProject) return;
   const defaults = await api('config');
+  const previousStorage = localStorage.getItem('docflow.storage_id');
+  if (defaults.storage_id && ((previousStorage && previousStorage !== defaults.storage_id) || (!previousStorage && defaults.empty))) {
+    for (const key of ['docflow.workspace','docflow.config','docflow.key']) localStorage.removeItem(key);
+  }
+  if (defaults.storage_id) localStorage.setItem('docflow.storage_id',defaults.storage_id);
   settings = {
     ...settings,
     base: defaults.base,
@@ -1125,12 +1192,21 @@ async function init() {
     }
   }, 2200);
 }
+async function createDocument() {
+  try {
+    await window.DocumentEditor?.flush();
+    target=await post('documents',{});links=[];
+    setMappingView(false);
+    stateChanged();
+  } catch(e) {report(e);}
+}
 function planningTools() {
   const tools = document.querySelector('.tools');
   const builtin = elem('button', '', 'Шаблон РЭ');
   builtin.onclick = async () => {
     try {
       target = await post('templates', {profile:'re-draft'});
+      setMappingView(false);
       links = [];
       stateChanged();
       notice(target.profile.warning);
@@ -1154,6 +1230,7 @@ function planningTools() {
       try {
         const result = await post('plans', {sources:sources.map(d=>d.id),request:input.value,service:settings});
         target = result.template;
+        setMappingView(false);
         links = result.links;
         stateChanged();
         dialog.close(); dialog.remove();
@@ -1166,31 +1243,17 @@ function planningTools() {
     dialog.append(title,label,elem('p','fine','Пустое поле создаёт структуру по заголовкам исходников без API. План по запросу пока выбирает целые разделы. Узкий отбор конкретного товара требует ручной сверки.'),status,run,close);
     document.body.append(dialog);dialog.showModal();
   };
-  const search = elem('button','','Поиск по исходникам');
-  search.onclick=()=>{
-    const dialog=elem('dialog');
-    const label=elem('label','','Запрос для поиска');
-    const input=elem('input');label.append(input);
-    const out=elem('div');
-    out.setAttribute('role','status');
-    const run=elem('button','','Найти подтверждения');
-    run.onclick=async()=>{
-      run.disabled=true;out.textContent='Поиск…';
-      try {
-        const result=await post('search',{sources:sources.map(d=>d.id),query:input.value});
-        out.replaceChildren(elem('p','',result.mode==='hybrid'?'Поиск по смыслу и словам':'Поиск по словам. Эмбеддинги недоступны.'));
-        for(const e of result.results){
-          const d=sources.find(s=>s.id===e.doc_id);
-          out.append(elem('h3','',d?.name||e.doc_id),elem('p','fine',e.context),elem('blockquote','',e.quote));
-        }
-        if(!result.results.length)out.append(elem('p','','Подтверждения не найдены.'));
-      }catch(e){out.textContent=e.message;}finally{run.disabled=false;}
-    };
-    const close=elem('button','','Закрыть');close.onclick=()=>{dialog.close();dialog.remove();};
-    dialog.append(elem('h2','','Источники и цитаты'),label,run,out,close);
-    document.body.append(dialog);dialog.showModal();
+  const mode = elem('button','','Связи разделов');
+  mode.id='mappingMode';mode.setAttribute('aria-pressed','false');
+  mode.onclick=async()=>{
+    try {
+      await window.DocumentEditor?.flush();
+      setMappingView(!mappingMode);
+      render();
+    } catch(e) { report(e); }
   };
-  tools.append(builtin,planButton,search);
+  const create=elem('button','','Новый документ');create.onclick=()=>createDocument();
+  tools.append(create,builtin,planButton,mode);
 }
 planningTools();
 init().catch(report);

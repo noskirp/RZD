@@ -19,6 +19,11 @@ PLANNER=('Ты планировщик технической документа�
          'Используй только переданные ID и индексы. Для недостающих сведений запиши missing_data.')
 
 
+def migrate(store):
+    with store.db() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,owner TEXT,data TEXT)')
+
+
 class SourceRef(BaseModel):
     source:str
     head:int=Field(ge=0)
@@ -124,6 +129,5 @@ def create_plan(req:Request,data:PlanRequest):
     result=proposed.model_dump()
     result.update(id=uuid4().hex,template=template,links=links)
     with store.db() as db:
-        db.execute('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,owner TEXT,data TEXT)')
         db.execute('INSERT INTO plans VALUES(?,?,?)',(result['id'],req.state.owner,json.dumps(result,ensure_ascii=False)))
     return result

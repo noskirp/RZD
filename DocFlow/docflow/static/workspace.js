@@ -64,6 +64,8 @@ window.WorkspaceUI = (() => {
   button.onclick=()=>open().catch(e=>{error.textContent=e.message;});
   const ui={
     needsProject:false,
+    get canEdit(){return !reader;},
+    adoptRevision(value){if(value>=revision)revision=value;},
     async init(){
       let user;
       try {user=await api('auth/me');}catch(e){return null;}

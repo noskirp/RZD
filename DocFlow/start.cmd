@@ -23,7 +23,7 @@ if not errorlevel 1 goto start
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
 :start
-".venv\Scripts\python.exe" run.py --open
+".venv\Scripts\python.exe" run.py --open %*
 if errorlevel 1 goto fail
 exit /b 0
 :fail

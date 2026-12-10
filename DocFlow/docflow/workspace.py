@@ -14,8 +14,11 @@ from pydantic import BaseModel, Field
 def migrate(store):
     with store.db() as db:
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='users'").fetchone():
-            with closing(sqlite3.connect(store.root / 'before-projects.sqlite3')) as backup:
-                db.backup(backup)
+            has_data = db.execute('SELECT EXISTS(SELECT 1 FROM docs) OR EXISTS(SELECT 1 FROM jobs)').fetchone()[0]
+            backup_path = store.root / 'before-projects.sqlite3'
+            if has_data and not backup_path.exists():
+                with closing(sqlite3.connect(backup_path)) as backup:
+                    db.backup(backup)
         db.executescript("""
           CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, login TEXT UNIQUE, password TEXT);
           CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT,expires REAL,project TEXT);

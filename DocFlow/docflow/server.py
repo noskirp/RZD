@@ -24,6 +24,7 @@ from . import orchestrator
 
 ROOT = Path(__file__).resolve().parent
 DEMO = ROOT.parent / 'examples'
+SCHEMA_VERSION = 2
 
 class Settings(BaseModel):
     base: str = ''
@@ -61,6 +62,10 @@ class Storage:
         self.root = Path(folder)
         self.root.mkdir(parents=True, exist_ok=True)
         self.dbpath = self.root / 'catalog.sqlite3'
+        with self.db() as db:
+            version = db.execute('PRAGMA user_version').fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise ValueError(f'Версия базы {version} новее поддерживаемой {SCHEMA_VERSION}.')
         self.days = days
         self.pool = ThreadPoolExecutor(max_workers=workers)
         self.index_pool = ThreadPoolExecutor(max_workers=1)
@@ -80,6 +85,19 @@ class Storage:
               UPDATE jobs SET status='error',finished=strftime('%s','now'),error='Работа прервана перезапуском сервера.'
                   WHERE status IN ('queued','running');
             """)
+        try:
+            workspace.migrate(self)
+            editor.migrate(self)
+            retrieval.migrate(self)
+            orchestrator.migrate(self)
+            with self.db() as db:
+                db.execute('CREATE TABLE IF NOT EXISTS app_meta(key TEXT PRIMARY KEY,value TEXT)')
+                db.execute("INSERT OR IGNORE INTO app_meta VALUES('storage_id',?)",(uuid4().hex,))
+                db.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
+        except Exception:
+            self.pool.shutdown(wait=True)
+            self.index_pool.shutdown(wait=True)
+            raise
         self.clean()
         self.cleaner = threading.Thread(target=self.housekeeping, daemon=True)
         self.cleaner.start()
@@ -115,7 +133,7 @@ class Storage:
                     (self.root / (r['id'] + '.docx')).unlink(missing_ok=True)
                     db.execute('DELETE FROM vectors WHERE doc_id=?', (r['id'],))
                     db.execute('DELETE FROM document_index WHERE doc_id=?', (r['id'],))
-                    for table in ('drafts','editor_origins','evidence','evidence_fts','evidence_current'):
+                    for table in ('drafts','editor_origins','editor_maps','evidence','evidence_fts','evidence_current'):
                         if db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(table,)).fetchone():
                             db.execute('DELETE FROM '+table+' WHERE doc_id=?',(r['id'],))
                     self.index_progress.pop(r['id'], None)
@@ -293,9 +311,6 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
     @asynccontextmanager
     async def life(app):
         app.state.store = Storage(folder, workers, days)
-        workspace.migrate(app.state.store)
-        editor.migrate(app.state.store)
-        retrieval.migrate(app.state.store)
         try: yield
         finally: app.state.store.close()
     app = FastAPI(title='Документарий', docs_url=None, redoc_url=None, openapi_url=None, lifespan=life)
@@ -318,7 +333,9 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
                     if db.execute('SELECT 1 FROM projects WHERE id=?',(req.state.owner,)).fetchone():
                         return JSONResponse({'detail':'Для доступа к проекту требуется вход.'},status_code=401)
             if req.cookies.get('docflow_auth') and not user:
-                return JSONResponse({'detail':'Сеанс завершён. Войдите снова.'},status_code=401)
+                response = JSONResponse({'detail':'Сеанс завершён. Войдите снова.'},status_code=401)
+                response.delete_cookie('docflow_auth')
+                return response
             if user:
                 if not user['project']:
                     return JSONResponse({'detail':'Выберите проект.'},status_code=403)
@@ -329,6 +346,8 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
                     return JSONResponse({'detail':exc.detail},status_code=exc.status_code)
                 req.state.owner = user['project']
         response = await call(req)
+        if req.cookies.get('docflow_auth') and not req.state.account:
+            response.delete_cookie('docflow_auth')
         if fresh:
             response.set_cookie('docflow_session', req.state.owner, httponly=True, samesite='strict', secure=req.url.scheme == 'https', max_age=86400 * max(30, days))
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -343,7 +362,10 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
     app.state.make_service = service
     @app.get('/api/config')
     def config():
-        return dict(base=base, model=model, retention=days)
+        with app.state.store.db() as db:
+            storage_id=db.execute("SELECT value FROM app_meta WHERE key='storage_id'").fetchone()['value']
+            empty=bool(db.execute('SELECT NOT EXISTS(SELECT 1 FROM docs) AND NOT EXISTS(SELECT 1 FROM users)').fetchone()[0])
+        return dict(base=base, model=model, retention=days,storage_id=storage_id,empty=empty,schema_version=SCHEMA_VERSION)
     @app.post('/api/docs')
     def upload(req:Request,file:UploadFile=File(...)):
         return app.state.store.add(identity(req), file.filename or '', file.file.read(50 * 1024 ** 2 + 1))
