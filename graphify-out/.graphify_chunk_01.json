@@ -1,0 +1,179 @@
+{
+  "nodes": [
+    {
+      "id": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_template_holder_matching_plan",
+      "label": "Empty Template Holder Matching Plan",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_heading_only_embedding",
+      "label": "Heading-only embedding",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_holder_regression_test",
+      "label": "Empty holder regression test",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_plans_2026_11_26_suggestion_mapping_ui_suggestion_mapping_ui_plan",
+      "label": "Suggestion Mapping UI Plan",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-suggestion-mapping-ui.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_plans_2026_11_26_suggestion_mapping_ui_source_to_target_mapping_line",
+      "label": "Source-to-target mapping line",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-suggestion-mapping-ui.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_specs_2026_11_26_empty_template_holders_design_empty_template_holder_matching_design",
+      "label": "Empty Template Holder Matching Design",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-empty-template-holders-design.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_specs_2026_11_26_empty_template_holders_design_heading_only_embedding",
+      "label": "Heading-only embedding",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-empty-template-holders-design.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_specs_2026_11_26_suggestion_mapping_ui_design_suggestion_mapping_ui_design",
+      "label": "Suggestion Mapping UI Design",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-suggestion-mapping-ui-design.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docs_superpowers_specs_2026_11_26_suggestion_mapping_ui_design_source_to_target_mapping_line",
+      "label": "Source-to-target mapping line",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-suggestion-mapping-ui-design.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_requirements_embeddings_embedding_dependencies",
+      "label": "Embedding dependencies",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\requirements-embeddings.txt",
+      "source_location": null
+    },
+    {
+      "id": "docflow_requirements_application_dependencies",
+      "label": "Application dependencies",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\requirements.txt",
+      "source_location": null
+    },
+    {
+      "id": "docflow_test_cases_readme_docx_assembly_test_cases",
+      "label": "DOCX assembly test cases",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\test_cases\\README.md",
+      "source_location": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_template_holder_matching_plan",
+      "target": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_heading_only_embedding",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_template_holder_matching_plan",
+      "target": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_holder_regression_test",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_plans_2026_11_26_suggestion_mapping_ui_suggestion_mapping_ui_plan",
+      "target": "docflow_docs_superpowers_plans_2026_11_26_suggestion_mapping_ui_source_to_target_mapping_line",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-suggestion-mapping-ui.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_specs_2026_11_26_empty_template_holders_design_empty_template_holder_matching_design",
+      "target": "docflow_docs_superpowers_specs_2026_11_26_empty_template_holders_design_heading_only_embedding",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-empty-template-holders-design.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_specs_2026_11_26_suggestion_mapping_ui_design_suggestion_mapping_ui_design",
+      "target": "docflow_docs_superpowers_specs_2026_11_26_suggestion_mapping_ui_design_source_to_target_mapping_line",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-suggestion-mapping-ui-design.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_plans_2026_11_26_empty_template_holders_empty_template_holder_matching_plan",
+      "target": "docflow_docs_superpowers_specs_2026_11_26_empty_template_holders_design_empty_template_holder_matching_design",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docs_superpowers_plans_2026_11_26_suggestion_mapping_ui_suggestion_mapping_ui_plan",
+      "target": "docflow_docs_superpowers_specs_2026_11_26_suggestion_mapping_ui_design_suggestion_mapping_ui_design",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-suggestion-mapping-ui.md",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\ui-copy\\index.html": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-empty-template-holders.md": 54,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\plans\\2026-11-26-suggestion-mapping-ui.md": 54,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-empty-template-holders-design.md": 12,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docs\\superpowers\\specs\\2026-11-26-suggestion-mapping-ui-design.md": 9,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\requirements-embeddings.txt": 6,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\requirements.txt": 6,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\test_cases\\README.md": 43,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063041_22ef7297_so_what_i_see_it_that_browser_editor_ui_does_not_c.md": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063623_0ada2957_give_me_an_example_of_how_the_system_functions_thr.md": 0,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_131442_235955fe_i_can_recall_that_we_used_to_have_a_server_hosting.md": 0
+  }
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=DocFlow document service
+After=network.target
+
+[Service]
+Type=simple
+User=docflow
+Group=docflow
+WorkingDirectory=/opt/docflow
+ExecStart=/opt/docflow/.venv/bin/python /opt/docflow/run.py --host 127.0.0.1 --port 8765 --data /var/lib/docflow --workers 2 --days 30 --allow-base disabled
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/docflow
+
+[Install]
+WantedBy=multi-user.target

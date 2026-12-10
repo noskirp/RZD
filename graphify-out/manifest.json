@@ -1,0 +1,128 @@
+{
+  "DocFlow/docflow/__init__.py": {
+    "mtime": 1795603228.0,
+    "seen": 1795674202.7740843,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "DocFlow/docflow/ai.py": {
+    "mtime": 1795632244.7735307,
+    "seen": 1795674202.7740903,
+    "ast_hash": "2045f840b4e30943b665f44dfd2b8d6b",
+    "semantic_hash": "2045f840b4e30943b665f44dfd2b8d6b"
+  },
+  "DocFlow/docflow/embeddings.py": {
+    "mtime": 1795652919.3087246,
+    "seen": 1795674202.7740924,
+    "ast_hash": "4074a39b690260f9b6ff7e2e0274fd23",
+    "semantic_hash": "4074a39b690260f9b6ff7e2e0274fd23"
+  },
+  "DocFlow/docflow/pipeline.py": {
+    "mtime": 1795632244.7775145,
+    "seen": 1795674202.7740939,
+    "ast_hash": "bf694c8dfd820c88f73216c8b114270c",
+    "semantic_hash": "bf694c8dfd820c88f73216c8b114270c"
+  },
+  "DocFlow/docflow/server.py": {
+    "mtime": 1795648565.8714912,
+    "seen": 1795674202.7740946,
+    "ast_hash": "5a217b4a5a56bdffbb5a00b792adee0d",
+    "semantic_hash": "5a217b4a5a56bdffbb5a00b792adee0d"
+  },
+  "DocFlow/docflow/static/app.js": {
+    "mtime": 1795651695.6116726,
+    "seen": 1795674202.7740955,
+    "ast_hash": "af6ebb5900709f8f8573bdf2f7d153ce",
+    "semantic_hash": "af6ebb5900709f8f8573bdf2f7d153ce"
+  },
+  "DocFlow/docflow/static/scheme.js": {
+    "mtime": 1795605076.0,
+    "seen": 1795674202.7740965,
+    "ast_hash": "e6c138dd443c1a592091378553587fdd",
+    "semantic_hash": "e6c138dd443c1a592091378553587fdd"
+  },
+  "DocFlow/docflow/word.py": {
+    "mtime": 1795605114.0,
+    "seen": 1795674202.7740974,
+    "ast_hash": "4d530ec8147bac4d52c154cc1d06f4fa",
+    "semantic_hash": "4d530ec8147bac4d52c154cc1d06f4fa"
+  },
+  "DocFlow/embedding_test_pack/generate.py": {
+    "mtime": 1795647610.483654,
+    "seen": 1795674202.7740982,
+    "ast_hash": "4612c898a656cd655deed5d4421d96b3",
+    "semantic_hash": "4612c898a656cd655deed5d4421d96b3"
+  },
+  "DocFlow/embedding_test_pack/\u042d\u0442\u0430\u043b\u043e\u043d.json": {
+    "mtime": 1795647612.3659167,
+    "seen": 1795674202.7741,
+    "ast_hash": "05151febff4869ea70eaa5d9a1b2bc4d",
+    "semantic_hash": "05151febff4869ea70eaa5d9a1b2bc4d"
+  },
+  "DocFlow/eval/cases.json": {
+    "mtime": 1795604620.0,
+    "seen": 1795674202.7741008,
+    "ast_hash": "3246fd385965b891c2a6c1c7e6d7cd73",
+    "semantic_hash": "3246fd385965b891c2a6c1c7e6d7cd73"
+  },
+  "DocFlow/evaluate.py": {
+    "mtime": 1795632270.2316582,
+    "seen": 1795674202.774102,
+    "ast_hash": "e7262c6196728b841426024ac445d6fb",
+    "semantic_hash": "e7262c6196728b841426024ac445d6fb"
+  },
+  "DocFlow/examples/\u0441\u0445\u0435\u043c\u0430_\u0420\u0443\u043a\u043e\u0432\u043e\u0434\u0441\u0442\u0432\u043e.json": {
+    "mtime": 1795603828.0,
+    "seen": 1795674202.7741027,
+    "ast_hash": "a72fa7f428fde16e63dec6d4703ba709",
+    "semantic_hash": "a72fa7f428fde16e63dec6d4703ba709"
+  },
+  "DocFlow/examples/\u0441\u0445\u0435\u043c\u0430_\u0441_\u0418\u0418.json": {
+    "mtime": 1795603828.0,
+    "seen": 1795674202.774104,
+    "ast_hash": "e2fc78a2bafb1121650f7f84c6bbc08d",
+    "semantic_hash": "e2fc78a2bafb1121650f7f84c6bbc08d"
+  },
+  "DocFlow/run.py": {
+    "mtime": 1795605114.0,
+    "seen": 1795674202.7741048,
+    "ast_hash": "583fd3f143e5012c9669bac0d8c6a768",
+    "semantic_hash": "583fd3f143e5012c9669bac0d8c6a768"
+  },
+  "DocFlow/start.sh": {
+    "mtime": 1795603418.0,
+    "seen": 1795674202.7741055,
+    "ast_hash": "50a0ad68f7725b1a2fcf23a970421c85",
+    "semantic_hash": "50a0ad68f7725b1a2fcf23a970421c85"
+  },
+  "DocFlow/test_cases/generate.py": {
+    "mtime": 1795630613.7147233,
+    "seen": 1795674202.7741067,
+    "ast_hash": "d02b11933033f7ff8988a161d9e73359",
+    "semantic_hash": "d02b11933033f7ff8988a161d9e73359"
+  },
+  "DocFlow/tests/test_embeddings.py": {
+    "mtime": 1795652920.458528,
+    "seen": 1795674202.7741075,
+    "ast_hash": "0c33dc1911461da73c3a4a83a530725f",
+    "semantic_hash": "0c33dc1911461da73c3a4a83a530725f"
+  },
+  "DocFlow/tests/test_jobs.py": {
+    "mtime": 1795605114.0,
+    "seen": 1795674202.7741084,
+    "ast_hash": "b4a0e4f7aa29a49be938002d7c7e91f7",
+    "semantic_hash": "b4a0e4f7aa29a49be938002d7c7e91f7"
+  },
+  "DocFlow/tests/test_pipeline.py": {
+    "mtime": 1795632270.8456533,
+    "seen": 1795674202.7741091,
+    "ast_hash": "f03272c5358477b355f4c9e149658153",
+    "semantic_hash": "f03272c5358477b355f4c9e149658153"
+  },
+  "DocFlow/tests/test_scheme.cjs": {
+    "mtime": 1795605076.0,
+    "seen": 1795674202.7741103,
+    "ast_hash": "c03855ae440497ebeef8fd63f7c19036",
+    "semantic_hash": "c03855ae440497ebeef8fd63f7c19036"
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "nodes": [
+    {
+      "id": "docflow_readme_docflow_documentation",
+      "label": "DocFlow documentation",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_readme_docx_assembly_workflow",
+      "label": "DOCX assembly workflow",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_readme_local_heading_embeddings",
+      "label": "Local heading embeddings",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_readme_llm_rewrite_verification",
+      "label": "LLM rewrite verification",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_readme_session_and_storage",
+      "label": "Session and storage",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_readme_server_deployment",
+      "label": "Server deployment",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_deploy_readme_linux_deployment",
+      "label": "Linux deployment",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_deploy_readme_nginx_tls_and_authentication",
+      "label": "Nginx TLS and authentication",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_deploy_readme_service_data_backup",
+      "label": "Service data backup",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docflow_static_index_document_editor_ui",
+      "label": "Document editor UI",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docflow_static_index_section_mapping",
+      "label": "Section mapping",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docflow_static_index_ai_settings",
+      "label": "AI settings",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docflow_static_ui_copy_index_portable_document_editor_ui",
+      "label": "Portable document editor UI",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\ui-copy\\index.html",
+      "source_location": null
+    },
+    {
+      "id": "docflow_docflow_static_ui_copy_index_section_mapping",
+      "label": "Section mapping",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\ui-copy\\index.html",
+      "source_location": null
+    },
+    {
+      "id": "graphify_out_memory_query_20261126_063041_22ef7297_so_what_i_see_it_that_browser_editor_ui_does_not_c_browser_to_api_graph_query",
+      "label": "Browser to API graph query",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063041_22ef7297_so_what_i_see_it_that_browser_editor_ui_does_not_c.md",
+      "source_location": null
+    },
+    {
+      "id": "graphify_out_memory_query_20261126_063623_0ada2957_give_me_an_example_of_how_the_system_functions_thr_document_processing_graph_query",
+      "label": "Document processing graph query",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063623_0ada2957_give_me_an_example_of_how_the_system_functions_thr.md",
+      "source_location": null
+    },
+    {
+      "id": "graphify_out_memory_query_20261126_131442_235955fe_i_can_recall_that_we_used_to_have_a_server_hosting_server_hosting_graph_query",
+      "label": "Server hosting graph query",
+      "file_type": "document",
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_131442_235955fe_i_can_recall_that_we_used_to_have_a_server_hosting.md",
+      "source_location": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "docflow_readme_docflow_documentation",
+      "target": "docflow_readme_docx_assembly_workflow",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_readme_docflow_documentation",
+      "target": "docflow_readme_local_heading_embeddings",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_readme_docflow_documentation",
+      "target": "docflow_readme_llm_rewrite_verification",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_readme_docflow_documentation",
+      "target": "docflow_readme_session_and_storage",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_readme_docflow_documentation",
+      "target": "docflow_readme_server_deployment",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_deploy_readme_linux_deployment",
+      "target": "docflow_deploy_readme_nginx_tls_and_authentication",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_deploy_readme_linux_deployment",
+      "target": "docflow_deploy_readme_service_data_backup",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docflow_static_index_document_editor_ui",
+      "target": "docflow_docflow_static_index_section_mapping",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docflow_static_index_document_editor_ui",
+      "target": "docflow_docflow_static_index_ai_settings",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "docflow_docflow_static_ui_copy_index_portable_document_editor_ui",
+      "target": "docflow_docflow_static_ui_copy_index_section_mapping",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\ui-copy\\index.html",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\README.md": 107,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\deploy\\README.md": 56,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\index.html": 20,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\DocFlow\\docflow\\static\\ui-copy\\index.html": 20,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063041_22ef7297_so_what_i_see_it_that_browser_editor_ui_does_not_c.md": 23,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_063623_0ada2957_give_me_an_example_of_how_the_system_functions_thr.md": 26,
+    "C:\\Users\\zov_v\\Desktop\\RZD\\graphify-out\\memory\\query_20261126_131442_235955fe_i_can_recall_that_we_used_to_have_a_server_hosting.md": 23
+  }
+}

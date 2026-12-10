@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "sources": [
+    "Регламент.docx",
+    "Параметры.docx"
+  ],
+  "template": "Руководство.docx",
+  "links": [
+    {
+      "document": 1,
+      "from": {
+        "text": "Подготовка источников",
+        "number": "",
+        "pos": 2
+      },
+      "to": {
+        "text": "Порядок работы",
+        "number": "",
+        "pos": 2
+      },
+      "rule": "shorten",
+      "instruction": "",
+      "tables": true,
+      "figures": true
+    },
+    {
+      "document": 1,
+      "from": {
+        "text": "Последовательность сборки",
+        "number": "",
+        "pos": 5
+      },
+      "to": {
+        "text": "Порядок работы",
+        "number": "",
+        "pos": 2
+      },
+      "rule": "expand",
+      "instruction": "",
+      "tables": true,
+      "figures": true
+    },
+    {
+      "document": 2,
+      "from": {
+        "text": "Режимы обработки",
+        "number": "",
+        "pos": 2
+      },
+      "to": {
+        "text": "Параметры сборки",
+        "number": "",
+        "pos": 4
+      },
+      "rule": "direct",
+      "instruction": "",
+      "tables": true,
+      "figures": true
+    },
+    {
+      "document": 2,
+      "from": {
+        "text": "Контроль результата",
+        "number": "",
+        "pos": 6
+      },
+      "to": {
+        "text": "Приёмка",
+        "number": "",
+        "pos": 5
+      },
+      "rule": "custom",
+      "instruction": "Изложи действия редактора в будущем времени.",
+      "tables": true,
+      "figures": true
+    }
+  ]
+}
