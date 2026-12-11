@@ -1,0 +1,7 @@
+INFO:     Started server process [3052]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8767 (Press CTRL+C to quit)
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   6%|▋         | 20/310 [00:00<00:01, 199.87it/s]Loading weights:  13%|█▎        | 40/310 [00:00<00:01, 194.35it/s]Loading weights:  19%|█▉        | 60/310 [00:00<00:01, 193.69it/s]Loading weights:  26%|██▌       | 80/310 [00:00<00:01, 152.74it/s]Loading weights:  31%|███▏      | 97/310 [00:00<00:01, 130.54it/s]Loading weights:  40%|████      | 125/310 [00:00<00:01, 169.57it/s]Loading weights:  46%|████▋     | 144/310 [00:00<00:00, 166.04it/s]Loading weights:  56%|█████▌    | 174/310 [00:00<00:00, 201.15it/s]Loading weights:  63%|██████▎   | 196/310 [00:01<00:00, 178.97it/s]Loading weights:  72%|███████▏  | 224/310 [00:01<00:00, 194.48it/s]Loading weights:  81%|████████  | 250/310 [00:01<00:00, 197.85it/s]Loading weights:  87%|████████▋ | 271/310 [00:01<00:00, 188.51it/s]Loading weights:  95%|█████████▍| 294/310 [00:01<00:00, 186.30it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 185.84it/s]
+C:\Users\zov_v\Desktop\ITMO\RZD\RZD\DocFlow\docflow\embeddings.py:40: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  if encoder.get_sentence_embedding_dimension()!=1024:

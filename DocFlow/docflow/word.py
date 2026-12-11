@@ -307,8 +307,18 @@ def paragraph(value):
         E.SubElement(r, w('t'), {'{http://www.w3.org/XML/1998/namespace}space': 'preserve'}).text = line
     return p
 
+def formatted_paragraphs(target):
+    """Body text and captions; retain table, drawing and TOC layout."""
+    for p in target.body.iter(w('p')):
+        if not text(p) or drawing(p) or any(a.tag in (w('tbl'), w('drawing'), w('pict')) for a in p.iterancestors()):
+            continue
+        if any(toc_style(val(s.find(w('name'))) or '') for s in target.lineage(style_id(p))):
+            continue
+        yield p
+
+
 def finalize(target):
-    """Apply the house paragraph format to headings and normalize visible dashes."""
+    """Apply the house format to body text/headings/captions and normalize dashes."""
     template = paragraph('')
     paragraph_tags = ('spacing', 'ind', 'jc')
     paragraph_order = ('pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl','numPr','suppressLineNumbers','pBdr','shd','tabs','suppressAutoHyphens','kinsoku','wordWrap','overflowPunct','topLinePunct','autoSpaceDE','autoSpaceDN','bidi','adjustRightInd','snapToGrid','spacing','ind','contextualSpacing','mirrorIndents','suppressOverlap','jc','textDirection','textAlignment','textboxTightWrap','outlineLvl','divId','cnfStyle','rPr','sectPr','pPrChange')
@@ -325,9 +335,7 @@ def finalize(target):
                 parent.insert(index, deepcopy(value))
                 return
         parent.append(deepcopy(value))
-    for p in target.nodes:
-        if p.tag != w('p') or not target.heading(p):
-            continue
+    for p in formatted_paragraphs(target):
         pr = p.find(w('pPr'))
         if pr is None:
             pr = E.Element(w('pPr'))
@@ -351,6 +359,18 @@ def finalize(target):
                 if node.text:
                     node.text = node.text.replace('—', '–')
             target.parts[name] = dump(root)
+
+
+def check_format(target):
+    """Stop publication when a body paragraph violates the agreed house format."""
+    template = paragraph('')
+    for p in formatted_paragraphs(target):
+        properties = [(p.find('w:pPr/w:' + tag, NS), template.find('w:pPr/w:' + tag, NS))
+                      for tag in ('spacing', 'ind', 'jc')]
+        properties.extend((run.find('w:rPr/w:' + tag, NS), template.find('w:r/w:rPr/w:' + tag, NS))
+                          for run in p.iter(w('r')) for tag in ('rFonts', 'sz', 'szCs'))
+        if any(actual is None or actual.attrib != expected.attrib for actual, expected in properties):
+            raise ValueError('Не пройдена проверка оформления DOCX: ' + text(p)[:80])
 
 class Importer:
     """Copy object graphs, image relationships and styles into a separate DOCX."""

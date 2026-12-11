@@ -1,0 +1,33 @@
+{
+  "results": {
+    "first_file": "PASS",
+    "reordered_subset": "PASS",
+    "catalog_injection": "PASS",
+    "focused_retrieval": "FAIL",
+    "objects": "PASS",
+    "semantic_rejection": "PASS",
+    "http_429": "PASS",
+    "json_repair": "PASS",
+    "http_401": "PASS"
+  },
+  "replay_matches": true,
+  "http_calls": 17,
+  "authors": {
+    "api_generator": 2,
+    "api_planner": 8,
+    "api_reviewer": 3,
+    "fault-injector": 4
+  },
+  "generator_source_characters": [
+    124,
+    136,
+    75
+  ],
+  "source_snapshot_after_run": {
+    "DocFlow/docflow/orchestration_runs.py": "b59c00982eca2a962bb12f5eb899d045e9fa87054c4719c9f1aebd9ac484e45f",
+    "DocFlow/docflow/retrieval.py": "497dab0bf9639868d902899b23f81b153a2ccf1cc2d614567e8e17df11f67a63",
+    "DocFlow/docflow/pipeline.py": "e5aec59af6f9a075748447ed6a79dbd2c95fe74e62085d9576b11f863c661421",
+    "DocFlow/docflow/ai.py": "d814e3aa347e9d7d02a33aad92802ee184e79dea3d4af8b30dd0c759455f8e98",
+    "DocFlow/eval/multiagent_api.py": "06cf9e780fee243aa0e354a654cb2be8cb4219b6ebfdd8c07f8c50598307442d"
+  }
+}

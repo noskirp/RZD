@@ -25,7 +25,7 @@ from . import orchestration_runs
 
 ROOT = Path(__file__).resolve().parent
 DEMO = ROOT.parent / 'examples'
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 class Settings(BaseModel):
     base: str = ''
@@ -140,7 +140,7 @@ class Storage:
                     (self.root / (r['id'] + '.docx')).unlink(missing_ok=True)
                     db.execute('DELETE FROM vectors WHERE doc_id=?', (r['id'],))
                     db.execute('DELETE FROM document_index WHERE doc_id=?', (r['id'],))
-                    for table in ('drafts','editor_origins','editor_maps','evidence','evidence_fts','evidence_current'):
+                    for table in ('drafts','editor_origins','editor_maps','evidence','evidence_fts','evidence_current','evidence_versions','evidence_spans','evidence_members'):
                         if db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(table,)).fetchone():
                             db.execute('DELETE FROM '+table+' WHERE doc_id=?',(r['id'],))
                     self.index_progress.pop(r['id'], None)
@@ -411,9 +411,7 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
             for ident in data.sources:
                 store.doc(db,identity(req),ident)
         for ident in data.sources:
-            with store.db() as db:
-                ready = db.execute('SELECT 1 FROM evidence_current WHERE doc_id=?',(ident,)).fetchone()
-            if not ready:
+            if not retrieval.ready(store,ident):
                 with store.db() as db:
                     draft = db.execute('SELECT data FROM drafts WHERE doc_id=? ORDER BY revision DESC LIMIT 1',(ident,)).fetchone()
                 retrieval.index(store,ident,Word(draft['data'] if draft else (store.root/(ident+'.docx')).read_bytes()))

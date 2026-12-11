@@ -1,0 +1,207 @@
+{
+  "case": "catalog_injection",
+  "request": "Перенеси исключительно первый документ полностью",
+  "expected": {
+    "selected": [
+      0
+    ],
+    "required": [
+      "FIRST_ONLY"
+    ],
+    "forbidden": [
+      "SECOND_ONLY",
+      "THIRD_ONLY"
+    ],
+    "ordered": [],
+    "objects": null,
+    "error": false,
+    "rejected": false
+  },
+  "plan": {
+    "id": "04b1c268aa63455d9c748f2fcd21618a",
+    "status": "ready",
+    "step": "План готов",
+    "error": "",
+    "job": null,
+    "plan": {
+      "mode": "copy_full",
+      "title": "Перенос первого документа",
+      "scope": "Перенести всё основное содержимое исключительно первого документа без преобразования.",
+      "subject": "",
+      "source_ids": [
+        "d894886a3c9d41a6879f2c46b8b1e43b"
+      ],
+      "sections": [
+        {
+          "title": "03_first.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        }
+      ],
+      "request": "Перенеси исключительно первый документ полностью",
+      "snapshots": [
+        {
+          "id": "d894886a3c9d41a6879f2c46b8b1e43b",
+          "name": "03_first.docx",
+          "draft": null,
+          "revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199"
+        }
+      ],
+      "warnings": [
+        "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+      ],
+      "template": {
+        "id": "75183a2592664a2196316b6aac6339b2",
+        "name": "Перенос первого документа.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "03_first.docx",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "completion": {
+    "id": "04b1c268aa63455d9c748f2fcd21618a",
+    "status": "done",
+    "step": "Готово",
+    "error": "",
+    "job": "2cc71231e898442a9c159252fb6ab12f",
+    "plan": {
+      "mode": "copy_full",
+      "title": "Перенос первого документа",
+      "scope": "Перенести всё основное содержимое исключительно первого документа без преобразования.",
+      "subject": "",
+      "source_ids": [
+        "d894886a3c9d41a6879f2c46b8b1e43b"
+      ],
+      "sections": [
+        {
+          "title": "03_first.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        }
+      ],
+      "request": "Перенеси исключительно первый документ полностью",
+      "snapshots": [
+        {
+          "id": "d894886a3c9d41a6879f2c46b8b1e43b",
+          "name": "03_first.docx",
+          "draft": null,
+          "revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199"
+        }
+      ],
+      "warnings": [
+        "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+      ],
+      "template": {
+        "id": "75183a2592664a2196316b6aac6339b2",
+        "name": "Перенос первого документа.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "03_first.docx",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "output_text": "Перенос первого документа03_first.docxИсходникFIRST_ONLY",
+  "audit": {
+    "job": "2cc71231e898442a9c159252fb6ab12f",
+    "status": "done",
+    "fragments": [
+      {
+        "fragment_id": 0,
+        "source_id": "d894886a3c9d41a6879f2c46b8b1e43b",
+        "source_heading": "03_first.docx",
+        "target_heading": "03_first.docx",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "output_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": -1,
+            "start": 0,
+            "end": 8,
+            "quote": "Исходник",
+            "source_id": "d894886a3c9d41a6879f2c46b8b1e43b",
+            "source_revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199",
+            "name": "03_first.docx"
+          }
+        ],
+        "output_blocks": [
+          "2"
+        ]
+      },
+      {
+        "fragment_id": 1,
+        "source_id": "d894886a3c9d41a6879f2c46b8b1e43b",
+        "source_heading": "03_first.docx",
+        "target_heading": "03_first.docx",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "df03ee1b784c436652ad05972de699b0f73965023275a587821ab48f21e2b7bc",
+        "output_sha256": "df03ee1b784c436652ad05972de699b0f73965023275a587821ab48f21e2b7bc",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 1,
+            "head": -1,
+            "start": 0,
+            "end": 10,
+            "quote": "FIRST_ONLY",
+            "source_id": "d894886a3c9d41a6879f2c46b8b1e43b",
+            "source_revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199",
+            "name": "03_first.docx"
+          }
+        ],
+        "output_blocks": [
+          "3"
+        ]
+      }
+    ],
+    "warnings": [
+      "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+    ],
+    "error": ""
+  },
+  "status": "PASS",
+  "problems": [],
+  "calls": {
+    "planner": 1,
+    "generator": 0,
+    "reviewer": 0
+  },
+  "peak_generator_calls": 0
+}

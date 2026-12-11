@@ -1,0 +1,21 @@
+
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]
+Loading weights:   7%|▋         | 21/310 [00:00<00:01, 209.82it/s]
+Loading weights:  14%|█▍        | 43/310 [00:00<00:01, 193.93it/s]
+Loading weights:  21%|██        | 65/310 [00:00<00:01, 180.23it/s]
+Loading weights:  27%|██▋       | 84/310 [00:00<00:01, 180.89it/s]
+Loading weights:  35%|███▍      | 107/310 [00:00<00:01, 186.42it/s]
+Loading weights:  41%|████      | 126/310 [00:00<00:01, 169.16it/s]
+Loading weights:  48%|████▊     | 148/310 [00:00<00:01, 161.71it/s]
+Loading weights:  54%|█████▎    | 166/310 [00:00<00:00, 164.42it/s]
+Loading weights:  59%|█████▉    | 183/310 [00:01<00:00, 156.28it/s]
+Loading weights:  64%|██████▍   | 199/310 [00:01<00:00, 132.92it/s]
+Loading weights:  70%|███████   | 218/310 [00:01<00:00, 146.72it/s]
+Loading weights:  77%|███████▋  | 239/310 [00:01<00:00, 160.59it/s]
+Loading weights:  83%|████████▎ | 256/310 [00:01<00:00, 163.01it/s]
+Loading weights:  88%|████████▊ | 273/310 [00:01<00:00, 154.83it/s]
+Loading weights:  93%|█████████▎| 289/310 [00:01<00:00, 147.34it/s]
+Loading weights: 100%|██████████| 310/310 [00:01<00:00, 165.21it/s]
+C:\Users\zov_v\Desktop\ITMO\RZD\RZD\DocFlow\docflow\embeddings.py:40: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  if encoder.get_sentence_embedding_dimension()!=1024:
+{"model": "Qwen/Qwen3-Embedding-0.6B", "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3", "device": "cpu", "dimensions": 1024, "query_dimensions": 1024, "seconds": 13.946}

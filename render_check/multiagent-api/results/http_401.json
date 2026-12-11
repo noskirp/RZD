@@ -1,0 +1,28 @@
+{
+  "case": "http_401",
+  "request": "Перенеси первый документ полностью",
+  "expected": {
+    "selected": null,
+    "required": [],
+    "forbidden": [],
+    "objects": null,
+    "error": true,
+    "rejected": false
+  },
+  "plan": {
+    "id": "563ff42646e840c6b5f79cade6c42015",
+    "status": "error",
+    "step": "Работа остановлена",
+    "error": "ИИ-сервис вернул HTTP 401. Проверьте ключ доступа. Ответ сервиса: Injected HTTP 401",
+    "job": null,
+    "plan": null
+  },
+  "status": "PASS",
+  "problems": [],
+  "calls": {
+    "planner": 1,
+    "generator": 0,
+    "reviewer": 0
+  },
+  "peak_generator_calls": 0
+}

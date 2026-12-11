@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-12-11T18:24:08.200241+00:00",
+  "nodes": {
+    "docflow_docflow_ai_service": {
+      "code_fingerprint": "c7713839a282653c9136119976850fbaf219b2091fb40eb06456e187d21cafd1",
+      "label": "Service",
+      "last": "2026-11-26T06:36:23.551172+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T06:36:23.551172+00:00",
+          "outcome": "useful",
+          "q": "give me an example of how the system functions through the graph"
+        }
+      ],
+      "score": 0.699122433,
+      "source_file": "DocFlow/docflow/ai.py",
+      "status": "tentative",
+      "uses": 1
+    },
+    "docflow_docflow_pipeline_build": {
+      "code_fingerprint": "05d9d83007ec5dd7788dd435201124389cad4542e7cfc03d626b68719248d1c7",
+      "label": "build()",
+      "last": "2026-11-26T06:36:23.551172+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T06:36:23.551172+00:00",
+          "outcome": "useful",
+          "q": "give me an example of how the system functions through the graph"
+        }
+      ],
+      "score": 0.699122433,
+      "source_file": "DocFlow/docflow/pipeline.py",
+      "status": "tentative",
+      "uses": 1
+    },
+    "docflow_docflow_server": {
+      "code_fingerprint": "2cb6d08bcbdd3d19db9093211b93210611119179580eb76dafb458ff694cb34b",
+      "label": "server.py",
+      "last": "2026-11-26T13:14:42.517291+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T13:14:42.517291+00:00",
+          "outcome": "useful",
+          "q": "i can recall that we used to have a server hosting feature where is it now?"
+        }
+      ],
+      "score": 0.703604841,
+      "source_file": "DocFlow/docflow/server.py",
+      "status": "tentative",
+      "uses": 1
+    },
+    "docflow_docflow_server_app_factory": {
+      "code_fingerprint": "2cb6d08bcbdd3d19db9093211b93210611119179580eb76dafb458ff694cb34b",
+      "label": "app_factory()",
+      "last": "2026-11-26T13:14:42.517291+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T13:14:42.517291+00:00",
+          "outcome": "useful",
+          "q": "i can recall that we used to have a server hosting feature where is it now?"
+        },
+        {
+          "date": "2026-11-26T06:30:41.077585+00:00",
+          "outcome": "useful",
+          "q": "so what i see it that browser editor ui does not communicate with anyone?"
+        }
+      ],
+      "score": 1.402663249,
+      "source_file": "DocFlow/docflow/server.py",
+      "status": "preferred",
+      "uses": 2
+    },
+    "docflow_docflow_server_app_factory_submit": {
+      "code_fingerprint": "2cb6d08bcbdd3d19db9093211b93210611119179580eb76dafb458ff694cb34b",
+      "label": "submit()",
+      "last": "2026-11-26T06:36:23.551172+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T06:36:23.551172+00:00",
+          "outcome": "useful",
+          "q": "give me an example of how the system functions through the graph"
+        }
+      ],
+      "score": 0.699122433,
+      "source_file": "DocFlow/docflow/server.py",
+      "status": "tentative",
+      "uses": 1
+    },
+    "docflow_docflow_server_storage": {
+      "code_fingerprint": "2cb6d08bcbdd3d19db9093211b93210611119179580eb76dafb458ff694cb34b",
+      "label": "Storage",
+      "last": "2026-11-26T06:36:23.551172+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T06:36:23.551172+00:00",
+          "outcome": "useful",
+          "q": "give me an example of how the system functions through the graph"
+        }
+      ],
+      "score": 0.699122433,
+      "source_file": "DocFlow/docflow/server.py",
+      "status": "tentative",
+      "uses": 1
+    },
+    "docflow_docflow_static_app_api": {
+      "code_fingerprint": "5166fab03065ff764f44c3b8bb7b9f25d616014d865c16281267bc6cfe7dd603",
+      "label": "api()",
+      "last": "2026-11-26T06:36:23.551172+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-26T06:36:23.551172+00:00",
+          "outcome": "useful",
+          "q": "give me an example of how the system functions through the graph"
+        },
+        {
+          "date": "2026-11-26T06:30:41.077585+00:00",
+          "outcome": "useful",
+          "q": "so what i see it that browser editor ui does not communicate with anyone?"
+        }
+      ],
+      "score": 1.398180841,
+      "source_file": "DocFlow/docflow/static/app.js",
+      "status": "preferred",
+      "uses": 2
+    }
+  },
+  "version": 1
+}

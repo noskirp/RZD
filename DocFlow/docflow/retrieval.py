@@ -15,6 +15,10 @@ def migrate(store):
           CREATE INDEX IF NOT EXISTS evidence_docs ON evidence(doc_id);
           CREATE TABLE IF NOT EXISTS evidence_current(doc_id TEXT PRIMARY KEY,revision TEXT);
           CREATE VIRTUAL TABLE IF NOT EXISTS evidence_fts USING fts5(id UNINDEXED,doc_id UNINDEXED,terms);
+          CREATE TABLE IF NOT EXISTS evidence_versions(doc_id TEXT PRIMARY KEY,revision TEXT,model TEXT);
+          CREATE TABLE IF NOT EXISTS evidence_spans(id TEXT PRIMARY KEY,doc_id TEXT,addresses TEXT);
+          CREATE TABLE IF NOT EXISTS evidence_members(doc_id TEXT,revision TEXT,model TEXT,id TEXT,
+            PRIMARY KEY(doc_id,revision,model,id));
         """)
 
 
@@ -25,25 +29,44 @@ def terms(value):
         return re.findall(r'[\w]+(?:[-./][\w]+)*',value.casefold())
 
 
-def vectors(texts):
-    backend=embeddings.model()
-    if backend[0]=='sentence-transformers':
-        return backend[1].encode(texts,normalize_embeddings=True,convert_to_numpy=True).tolist()
-    from tokenizers import Tokenizer
-    tokenizer=Tokenizer.from_str(backend[0].to_str())
-    tokenizer.enable_truncation(max_length=embeddings.MAX_LENGTH)
-    return embeddings.encode_onnx(backend[1],tokenizer,texts).tolist()
+def vectors(texts, query=False):
+    return embeddings.encode(texts, query=query)
 
 
-def windows(doc):
+def windows(doc, name=''):
     heading=-1
-    item=0
     positions={h['pos']:i for i,h in enumerate(doc.headers)}
+    paragraphs=[]
+    hierarchy=[]
+    def flush():
+        value='\n'.join(v for _,v in paragraphs)
+        locations=[]
+        offset=0
+        for pos,original in paragraphs:
+            locations.append((offset,offset+len(original),pos,original))
+            offset+=len(original)+1
+        for start,end in embeddings.token_windows(value):
+            addresses=[]
+            for left,right,pos,original in locations:
+                a,b=max(start,left)-left,min(end,right)-left
+                if 0<=a<b:
+                    addresses.append(dict(item=pos,head=heading,start=a,end=b,quote=original[a:b]))
+            if addresses:
+                first=addresses[0]
+                yield dict(head=heading,item=first['item'],start=first['start'],end=first['end'],
+                           quote=value[start:end],context=' '.join([name,*[h['text'] for h in hierarchy]]),addresses=addresses)
+        paragraphs.clear()
     for pos,node in enumerate(doc.body):
         if pos in positions:
-            heading=positions[pos];item=0
-        title=doc.headers[heading]['text'] if heading>=0 else ''
+            yield from flush()
+            heading=positions[pos]
+            current=doc.headers[heading]
+            while hierarchy and hierarchy[-1].get('level',1)>=current.get('level',1):
+                hierarchy.pop()
+            hierarchy.append(current)
+        title=' '.join([name,*[h['text'] for h in hierarchy]])
         if node.tag==w('tbl'):
+            yield from flush()
             rows=node.findall(w('tr'))
             for ri,row in enumerate(rows):
                 cells=row.findall(w('tc'))
@@ -51,43 +74,63 @@ def windows(doc):
                     quote=text(cell)
                     headers=rows[0].findall(w('tc')) if rows else []
                     col=text(headers[ci]) if ci<len(headers) else ''
-                    context=' '.join((title,text(cells[0]) if cells else '',col))
+                    context=' '.join((title,' | '.join(text(cell) for cell in cells),col))
                     if quote.strip():
-                        yield dict(head=heading,item=pos,start=0,end=len(quote),quote=quote,
-                                   context=context+' [строка '+str(ri)+', столбец '+str(ci)+']')
+                        for start,end in embeddings.token_windows(quote):
+                            address=dict(head=heading,item=pos,row=ri,column=ci,start=start,end=end,quote=quote[start:end])
+                            yield dict(head=heading,item=pos,start=start,end=end,quote=quote[start:end],
+                                       context=context+' [строка '+str(ri)+', столбец '+str(ci)+']',addresses=[address])
         elif node.tag==w('p'):
             value=text(node)
-            for start in range(0,len(value),300):
-                quote=value[start:start+400]
-                if quote.strip():
-                    yield dict(head=heading,item=pos,start=start,end=start+len(quote),quote=quote,context=title)
-        item+=1
+            if value.strip():
+                paragraphs.append((pos,value))
+            if pos in positions:
+                yield from flush()
+        else:
+            yield from flush()
+    yield from flush()
+
+
+def ready(store,ident,revision=None):
+    with store.db() as db:
+        row=db.execute('SELECT v.* FROM evidence_versions v JOIN evidence_current c ON c.doc_id=v.doc_id AND c.revision=v.revision WHERE v.doc_id=?',(ident,)).fetchone()
+        return bool(row and row['model']==embeddings.MODEL_VERSION and (revision is None or row['revision']==revision))
 
 
 def index(store,ident,doc):
     migrate(store)
     revision=document_revision(doc)
-    chunks=list(windows(doc))
+    if ready(store,ident,revision):
+        return
+    with store.db() as db:
+        info=db.execute('SELECT name FROM docs WHERE id=?',(ident,)).fetchone()
+    chunks=list(windows(doc,info['name'] if info else ''))
     encoded=[]
     try:
         for start in range(0,len(chunks),32):
             encoded.extend(vectors([c['context']+' '+c['quote'] for c in chunks[start:start+32]]))
     except (RuntimeError,ImportError):
         encoded=[]
+    data_model=embeddings.MODEL_VERSION if encoded or not chunks else embeddings.MODEL_VERSION+':lexical'
     with store.lock,store.db() as db:
+        db.execute('DELETE FROM evidence_members WHERE doc_id=? AND revision=? AND model=?',(ident,revision,data_model))
         for i,c in enumerate(chunks):
-            key=hashlib.sha256((ident+revision+str(i)).encode()).hexdigest()
+            content=json.dumps([c['context'],c['quote'],c['addresses']],ensure_ascii=False,sort_keys=True)
+            key=hashlib.sha256((ident+revision+data_model+content).encode()).hexdigest()
             db.execute('INSERT OR REPLACE INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                        (key,ident,revision,c['head'],c['item'],c['start'],c['end'],c['quote'],c['context'],
-                        json.dumps(encoded[i]) if encoded else None,embeddings.MODEL_VERSION))
+                         json.dumps(encoded[i]) if encoded else None,data_model))
             db.execute('DELETE FROM evidence_fts WHERE id=?',(key,))
             db.execute('INSERT INTO evidence_fts VALUES(?,?,?)',(key,ident,' '.join(terms(c['context']+' '+c['quote']))))
+            db.execute('INSERT OR REPLACE INTO evidence_spans VALUES(?,?,?)', (key,ident,json.dumps(c['addresses'],ensure_ascii=False)))
+            db.execute('INSERT INTO evidence_members VALUES(?,?,?,?)',(ident,revision,data_model,key))
         latest = None
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='drafts'").fetchone():
             latest = db.execute('SELECT data FROM drafts WHERE doc_id=? ORDER BY revision DESC LIMIT 1',(ident,)).fetchone()
         current=Word(latest['data'] if latest else (store.root/(ident+'.docx')).read_bytes())
         if document_revision(current)==revision:
             db.execute('INSERT OR REPLACE INTO evidence_current VALUES(?,?)',(ident,revision))
+            db.execute('INSERT OR REPLACE INTO evidence_versions VALUES(?,?,?)',(ident,revision,data_model))
 
 
 def document_revision(doc):
@@ -119,10 +162,22 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
         for ident in ids:
             store.doc(db,owner,ident)
         if revisions is None:
-            revisions={r['doc_id']:r['revision'] for r in db.execute('SELECT * FROM evidence_current') if r['doc_id'] in ids}
-        conditions=' OR '.join('(doc_id=? AND revision=?)' for i in ids if i in revisions) or '0'
-        values=[value for i in ids if i in revisions for value in (i,revisions[i])]
+            revisions={r['doc_id']:r['revision'] for r in db.execute('SELECT v.* FROM evidence_versions v JOIN evidence_current c ON c.doc_id=v.doc_id AND c.revision=v.revision WHERE model IN (?,?)',(embeddings.MODEL_VERSION,embeddings.MODEL_VERSION+':lexical')) if r['doc_id'] in ids}
+        versions={}
+        for ident in ids:
+            if ident in revisions:
+                available={r['model'] for r in db.execute('SELECT DISTINCT model FROM evidence_members WHERE doc_id=? AND revision=?',(ident,revisions[ident]))}
+                for version in (embeddings.MODEL_VERSION,embeddings.MODEL_VERSION+':lexical'):
+                    if version in available:
+                        versions[ident]=version
+                        break
+        conditions=' OR '.join('(doc_id=? AND revision=? AND model=? AND id IN (SELECT id FROM evidence_members))' for i in ids if i in versions) or '0'
+        values=[value for i in ids if i in versions for value in (i,revisions[i],versions[i])]
         rows=[dict(r) for r in db.execute('SELECT * FROM evidence WHERE '+conditions,values)]
+        for row in rows:
+            spans=db.execute('SELECT addresses FROM evidence_spans WHERE id=?',(row['id'],)).fetchone()
+            if spans:
+                row['addresses']=json.loads(spans['addresses'])
         words=list(dict.fromkeys(terms(query)))[:80]
         match=' OR '.join('"'+s.replace('"','""')+'"' for s in words)
         lexical=[r['id'] for r in db.execute(
@@ -132,7 +187,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
     rankings=[lexical]
     mode='lexical'
     try:
-        q=vectors([query])[0]
+        q=vectors([query],query=True)[0]
         ranked=[]
         for row in rows:
             if row['model']!=embeddings.MODEL_VERSION or not row['vector']:
@@ -161,5 +216,18 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
         row['score']=scores[row['id']]
         result.append(row)
     result.sort(key=lambda r:(-r['score'],r['id']))
-    return dict(mode=mode,results=result[:max(1,min(30,limit))],
+    distinct=[]
+    for row in result:
+        def redundant(previous):
+            if previous['doc_id']!=row['doc_id']:
+                return False
+            left=row.get('addresses',[row]); right=previous.get('addresses',[previous])
+            shared=sum(max(0,min(a['end'],b['end'])-max(a['start'],b['start'])) for a in left for b in right
+                       if (a['item'],a.get('row'),a.get('column'))==(b['item'],b.get('row'),b.get('column')))
+            return shared>=.6*max(1,min(sum(a['end']-a['start'] for a in left),sum(b['end']-b['start'] for b in right)))
+        if not any(redundant(p) for p in distinct):
+            distinct.append(row)
+        if len(distinct)>=max(1,min(30,limit)):
+            break
+    return dict(mode=mode,results=distinct,
                 warning='Точный товар и полнота подтверждений требуют проверки.' if subject else '')

@@ -1,0 +1,32 @@
+
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]
+Loading weights:   8%|▊         | 25/310 [00:00<00:01, 215.64it/s]
+Loading weights:  19%|█▉        | 59/310 [00:00<00:00, 264.67it/s]
+Loading weights:  28%|██▊       | 86/310 [00:00<00:00, 251.04it/s]
+Loading weights:  36%|███▌      | 112/310 [00:00<00:00, 248.27it/s]
+Loading weights:  44%|████▍     | 137/310 [00:00<00:00, 238.39it/s]
+Loading weights:  52%|█████▏    | 161/310 [00:00<00:00, 227.46it/s]
+Loading weights:  59%|█████▉    | 184/310 [00:00<00:00, 214.33it/s]
+Loading weights:  66%|██████▋   | 206/310 [00:00<00:00, 195.84it/s]
+Loading weights:  75%|███████▍  | 231/310 [00:01<00:00, 210.33it/s]
+Loading weights:  82%|████████▏ | 253/310 [00:01<00:00, 200.81it/s]
+Loading weights:  88%|████████▊ | 274/310 [00:01<00:00, 195.43it/s]
+Loading weights:  95%|█████████▍| 294/310 [00:01<00:00, 177.34it/s]
+Loading weights: 100%|██████████| 310/310 [00:01<00:00, 213.78it/s]
+C:\Users\zov_v\Desktop\ITMO\RZD\RZD\DocFlow\docflow\embeddings.py:40: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  if encoder.get_sentence_embedding_dimension()!=1024:
+Backup: C:\Users\zov_v\Desktop\ITMO\RZD\RZD\DocFlow\backups\before-qwen-20261211-215624
+{"done": 1, "total": 13, "name": "02_B_Архив_СК-240_ред0.docx"}
+{"done": 2, "total": 13, "name": "03_C_Паспорт_СК-240_Pro_ред1.docx"}
+{"done": 3, "total": 13, "name": "Новый документ.docx"}
+{"done": 4, "total": 13, "name": "Полный перенос содержимого документов СК-240 (файлы 1 и 2).docx"}
+{"done": 5, "total": 13, "name": "Полный перенос содержимого документов СК-240 (файлы 1 и 2)_итог.docx"}
+{"done": 6, "total": 13, "name": "Новый документ.docx"}
+{"done": 7, "total": 13, "name": "Новый документ.docx"}
+{"done": 8, "total": 13, "name": "English translation of 02_B_Архив_СК-240_ред0.docx.docx"}
+{"done": 9, "total": 13, "name": "English translation of 02_B_Архив_СК-240_ред0.docx_итог.docx"}
+{"done": 10, "total": 13, "name": "Объединённый документ.docx"}
+{"done": 11, "total": 13, "name": "Объединённый документ_итог.docx"}
+{"done": 12, "total": 13, "name": "02_B_Архив_СК-240_ред0.docx"}
+{"done": 13, "total": 13, "name": "02_B_Архив_СК-240_ред0_итог.docx"}
+Backfill complete; both active indexes use Qwen/Qwen3-Embedding-0.6B@97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3:quotes-512-v1

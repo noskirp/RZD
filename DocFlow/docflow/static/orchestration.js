@@ -43,7 +43,11 @@ window.DocumentOrchestrator = (() => {
         if(plan.mode==='compose'){
           row.append(el('p','Найдено фрагментов: '+section.evidence.length));
           const details=el('details');details.append(el('summary','Исходные выдержки'));
-          for(const evidence of section.evidence){details.append(el('p',evidence.name),el('blockquote',evidence.quote));}
+          for(const evidence of section.evidence){
+            const processing=evidence.rule==='direct'?'Перенести без изменений':evidence.rule==='custom'?'Преобразовать':'Обработка не выбрана';
+            details.append(el('p',evidence.name+' · '+processing),el('blockquote',evidence.quote));
+            if(evidence.rule==='custom'&&evidence.instruction)details.append(el('p',evidence.instruction));
+          }
           row.append(details);
         }
         for(const missing of section.missing_data)row.append(el('p','Не хватает данных: '+missing));
@@ -55,6 +59,9 @@ window.DocumentOrchestrator = (() => {
       status.textContent=value.status==='ready'?'План готов. Проверьте разделы и исходные выдержки.':value.step;
       if(plan.mode==='copy_full'&&!plan.source_ids?.length){
         build.disabled=true;status.textContent='Старый план не содержит явного выбора файлов. Нажмите «Подготовить план», чтобы создать новый.';
+      }
+      if(plan.mode==='compose'&&plan.sections.some(s=>s.evidence.some(e=>!['direct','custom'].includes(e.rule)))){
+        build.disabled=true;status.textContent='В старом плане не выбрана обработка фрагментов. Нажмите «Подготовить план», чтобы создать новый.';
       }
     }
     async function watch(id, ticket) {

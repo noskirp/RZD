@@ -12,7 +12,7 @@
 
 • docflow/server.py — Storage, identity, очередь, document_index, vectors, /api/matches, /api/jobs и аудит. Сейчас владелец определяется по cookie, а схема хранится в localStorage.
 • docflow/word.py — Word._parse, _items, anchor, Importer, paragraph и finalize. Обрати внимание на материал до первого заголовка, границы вложенных разделов и жёстко заданное оформление.
-• docflow/embeddings.py — локальный multilingual MiniLM, ONNX и запасной вариант SentenceTransformers. Векторы заголовков и текста служат для подсказок связей. В базе у вектора нет точного адреса исходного фрагмента. Сохрани существующие подсказки в обе стороны.
+• docflow/embeddings.py — локальная Qwen3-Embedding-0.6B через SentenceTransformers, без запасной нейросетевой модели. Векторы заголовков и текста служат для подсказок связей. В базе у вектора нет точного адреса исходного фрагмента. Сохрани существующие подсказки в обе стороны.
 • docflow/pipeline.py — batches, plan и build. Функция plan разбирает одну связь на элементы. Добавь отдельный уровень планирования всего документа над этим механизмом. В build уже есть пул из четырёх потоков на сборку.
 • docflow/ai.py — Service.chat, reviewed, REVIEW и обработка ошибок. facts_match всегда возвращает True. При ReviewRejected сборка сейчас может вставить отклонённый текст с предупреждением.
 • Изменяй рабочие docflow/static/index.html, app.js, scheme.js и style.css. Проверь, какие файлы реально загружаются. В static/ui-copy лежит отдельная копия.

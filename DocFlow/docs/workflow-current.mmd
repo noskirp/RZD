@@ -1,0 +1,170 @@
+---
+config:
+  layout: elk
+  theme: neutral
+  fontFamily: Arial, sans-serif
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 35
+    rankSpacing: 55
+    curve: basis
+---
+flowchart TB
+  accTitle: DocFlow current workflow, 11 December 2026
+  accDescr: Implemented startup, access, ingestion, planning, search, generation, review, publication, document editing and retention paths, including failure branches.
+  subgraph START["01 · Startup and access"]
+    BOOT["start.cmd / start.sh → run.py"] --> SERVER["FastAPI + local static UI"]
+    SERVER --> MIGRATE["SQLite schema v3 migrations<br/>recover interrupted work as error"]
+    MIGRATE --> SESSION{"Browser identity"}
+    SESSION -->|anonymous| ANON["Private cookie-owned workspace"]
+    SESSION -->|account| AUTH["Password registration / login<br/>or configured Yandex OAuth"]
+    AUTH --> PROJECT["Create / select project<br/>owner / editor / reader permissions"]
+    ANON --> STATE["Restore documents, target, links, UI state"]
+    PROJECT --> STATE
+    STATE --> CONFIG["Load server defaults + browser AI settings<br/>storage_id change clears stale local state"]
+  end
+
+  subgraph INPUT["02 · Documents and optional section matching"]
+    CONFIG --> DOCS["Upload DOCX / open demo<br/>new document / built-in RE template"]
+    DOCS --> VALID["Validate DOCX and 50 MiB upload cap<br/>parse headings, sections, objects"]
+    VALID --> STORE["Original DOCX on disk<br/>metadata and ownership in SQLite"]
+    STORE --> INDEX["Background section index<br/>one index worker"]
+    INDEX --> MODEL{"Local embedding model available?"}
+    MODEL -->|yes| VECTORS["ONNX or SentenceTransformers<br/>section / heading vectors"]
+    VECTORS --> MATCH["POST /api/matches<br/>embedding similarity + TF-IDF"]
+    MODEL -->|no| INDEXERR["Index error; optional retry<br/>manual links remain usable"]
+    MATCH --> ACCEPT["Review / accept suggested links"]
+    STORE --> ROUTE{"Choose workflow"}
+  end
+
+  subgraph PLAN["03 · Main planner · /api/orchestrations"]
+    ROUTE -->|prepare document| SAVEGATE["Unsaved editor changes must be saved first"]
+    SAVEGATE --> PREP["POST /api/orchestrations → 202<br/>snapshot draft revision + package hash"]
+    PREP --> PQUEUE["Persist planning state<br/>queue prepare_work"]
+    PQUEUE --> MODE{"Explicit copy_full<br/>or auto with empty request?"}
+    MODE -->|yes| DEFAULT["Deterministic copy_full plan<br/>all submitted files in UI order; no planner API"]
+    MODE -->|no| CATALOG["Request + subject + untrusted source catalogue<br/>position, name, up to 30 headings per file"]
+    CATALOG --> PLLM["One planner LLM call<br/>one extra schema-repair call if needed"]
+    PLLM --> PCHECK["Validate typed plan, mode and source_ids<br/>copy_full requires explicit IDs"]
+    PCHECK --> PMODE{"Validated plan mode"}
+    DEFAULT --> COPYCHECK["Check full-body copy support<br/>reject footnotes / endnotes / comments"]
+    PMODE -->|copy_full| COPYCHECK
+    PMODE -->|compose| RETRIEVE["Index selected immutable versions<br/>search up to 3 queries per section, 8 hits each"]
+    RETRIEVE --> CITATIONS["Validate quote addresses<br/>merge overlapping windows; record gaps"]
+    CITATIONS --> TEMPLATE["Generate preview template<br/>persist ready plan + evidence + warnings"]
+    COPYCHECK --> TEMPLATE
+    TEMPLATE --> PREVIEW["Poll plan; review sections and quotes<br/>open preview template / browse recent plans"]
+    PREVIEW --> RUN["POST /api/orchestrations/id/run<br/>ready only; validate access and source IDs"]
+    RUN --> EVIDENCE{"copy_full or any compose evidence?"}
+    EVIDENCE -->|no| REFUSE["409 · revise request or add sources"]
+    EVIDENCE -->|yes| OQUEUE["Create queued job; plan becomes running"]
+    OQUEUE --> ADAPT["Read exact snapshots; recreate approved template"]
+    ADAPT --> ADAPTMODE{"Execution mode"}
+    ADAPTMODE -->|copy_full| BODY["All body nodes including preamble<br/>materialize list markers → direct links"]
+    ADAPTMODE -->|compose| QUOTES["Quotes + cited heading / table context<br/>→ custom rewrite links"]
+    QUOTES --> OBJECTS["Retrieved tables / figures + captions<br/>→ separate direct object links"]
+    QUOTES --> GAPS["Sections without evidence<br/>receive explicit missing-data placeholder"]
+  end
+
+  subgraph MANUAL["04 · Section links and compatible planning API"]
+    ROUTE -->|section mapping| LINKS["Choose source headings + target headings<br/>drag / click links; import / export scheme JSON"]
+    ACCEPT --> LINKS
+    LINKS --> RULES["direct / shorten / expand / custom<br/>instruction + table / figure flags"]
+    RULES --> JOB["POST /api/jobs → 202<br/>validate ownership, links and AI config"]
+    ROUTE -->|compatible API| OLD["POST /api/plans<br/>empty request: headings; otherwise LLM plan"]
+    OLD --> OLDLINKS["Validate source-heading refs<br/>create template + links; persist plan"]
+    OLDLINKS --> JOB
+    JOB --> MQUEUE["Queued → running<br/>read latest drafts or originals at execution time"]
+    MQUEUE --> MCONTEXT["For rewrites: index source revisions<br/>retrieve up to 4 reference-context hits per chunk"]
+  end
+
+  subgraph CORE["05 · Shared assembly · pipeline.build"]
+    BODY --> ORDER["Sort links by source order + heading<br/>plan Item streams"]
+    OBJECTS --> ORDER
+    GAPS --> ORDER
+    MCONTEXT --> ORDER
+    ORDER --> ITEMS{"Item / rule"}
+    ITEMS -->|table or figure enabled| IMPORT["Importer: copy object, caption, styles<br/>images and package relationships"]
+    ITEMS -->|direct text| DIRECT["Use source text without LLM"]
+    ITEMS -->|rewrite text| CHUNKS["batches: at most 6000 characters<br/>up to 4 rewrite workers per build"]
+    CHUNKS --> GENERATE["Generate candidate + reference context<br/>strip reasoning / Markdown"]
+    GENERATE --> LITERAL{"Nonempty; same list count<br/>facts_match literal checks"}
+    LITERAL -->|pass| REVIEW["Same configured model reviews meaning<br/>requires JSON ok=true, issues=[]"]
+    REVIEW -->|accepted| CANDIDATE["Use candidate<br/>warn if length ratio misses target"]
+    LITERAL -->|list or fact rejection| FALLBACK["Use original text; warn<br/>keep rejected candidate in audit"]
+    REVIEW -->|rejected or review ValueError| FALLBACK
+    IMPORT --> INSERT["Insert in deterministic source / chunk order<br/>record hashes, evidence and output block IDs"]
+    DIRECT --> INSERT
+    CANDIDATE --> INSERT
+    FALLBACK --> INSERT
+    INSERT --> FORMAT["Importer.finish → finalize → check_format<br/>normalize body format and dashes"]
+  end
+
+  subgraph API["06 · Shared LLM transport"]
+    TRANSPORT["Service.request<br/>URL / allowlist + access check<br/>process-wide semaphore, default 4"]
+    TRANSPORT --> PROVIDER["Configured compatible provider<br/>POST chat/completions; GET models"]
+    PROVIDER --> RETRY{"HTTP outcome"}
+    RETRY -->|success| RESPONSE["Validate JSON, content and finish_reason<br/>return response to caller"]
+    RETRY -->|retryable, attempts remain| BACKOFF["Up to 3 HTTP attempts total<br/>Retry-After or backoff"]
+    BACKOFF --> TRANSPORT
+    RETRY -->|permanent, invalid response or exhausted| SVCERR["ServiceError"]
+    CATALOG -. planner uses .-> TRANSPORT
+    OLD -. planner uses .-> TRANSPORT
+    GENERATE -. generator uses .-> TRANSPORT
+    REVIEW -. reviewer uses .-> TRANSPORT
+  end
+
+  subgraph OUTPUT["07 · Publication and results"]
+    FORMAT --> UPPER["copy_full only: optional programmed uppercase"]
+    UPPER --> PUBLISH["Resolve provenance; recheck access<br/>write temporary file → atomic os.replace"]
+    PUBLISH --> DONE["Job done; orchestration done if applicable<br/>persist warnings and audit"]
+    DONE --> POLL["UI polls jobs + matches every 2.2 seconds<br/>while page is visible"]
+    POLL --> EDITJOB["POST /api/jobs/id/edit<br/>reuse or create editable result document"]
+    DONE --> FILE["GET /api/jobs/id/file · original built DOCX<br/>GET /api/jobs/id/audit · JSON audit"]
+    PQUEUE -. unhandled failure .-> ERROR["Persist error; no new successful output"]
+    PCHECK -. unrepaired invalid plan .-> ERROR
+    COPYCHECK -. unsupported source .-> ERROR
+    ADAPT -. snapshot / access failure .-> ERROR
+    FORMAT -. import / format failure .-> ERROR
+    GENERATE -. transport / empty or invalid response .-> ERROR
+    SVCERR -. planner / generator failure .-> ERROR
+    SVCERR -. caught inside reviewer .-> FALLBACK
+  end
+
+  subgraph EDIT["08 · SuperDoc editing, versions and source lookup"]
+    EDITJOB --> EDITOR["SuperDoc 1.47.6, local assets<br/>load editor metadata + current DOCX"]
+    DOCS -->|edit existing or new document| EDITOR
+    EDITOR --> CHANGE["Edit text / headings / tables / images<br/>local dirty state; explicit Save"]
+    CHANGE --> SAVE["Export whole DOCX<br/>PUT /api/docs/id/editor/docx?revision=N"]
+    SAVE --> REVISION{"Revision still current?"}
+    REVISION -->|no| CONFLICT["409 · keep local document<br/>download local copy before refreshing"]
+    REVISION -->|yes| VERSION["Append draft; retain proven unchanged-block origins<br/>remap links; invalidate current evidence pointer"]
+    VERSION --> EDITOR
+    EDITOR --> EXPORT["Download current in-browser DOCX<br/>including unsaved local edits"]
+    EDITOR --> RESTORE["Restore saved version with revision check<br/>append new revision; remap / invalidate"]
+    RESTORE --> EDITOR
+    EDITOR --> ORIGINS["Document source history from job audit<br/>open exact historical quote / table-cell address"]
+    EDITOR --> SEARCH["Select text → POST /api/search<br/>first 5000 characters; selected source files"]
+    SEARCH --> RINDEX["Revision-aware evidence index<br/>FTS5 + optional local vectors"]
+    RINDEX --> RRF["Hybrid reciprocal-rank fusion<br/>or lexical fallback; optional subject filter"]
+    RRF --> HITS["Return quotes + revision + positions<br/>search matches require human verification"]
+    RETRIEVE -. uses pinned revisions .-> RINDEX
+    MCONTEXT -. uses pinned revisions .-> RINDEX
+  end
+
+  subgraph OPS["09 · Persistence and lifecycle"]
+    DB["SQLite WAL: accounts, projects, docs, jobs,<br/>plans, drafts, origins, vectors, evidence + FTS5"]
+    DISK["Data directory: original .docx + job .out<br/>draft DOCX bytes also stored in SQLite"]
+    GC["Cleanup at startup + every 300 seconds<br/>default retention 30 days; protect active / linked inputs<br/>project-owned documents exempt from document expiry"]
+    DELETE["Delete finished job only<br/>409 if active or linked to an editor document"]
+    RESTART["Restart: interrupted jobs / indexing / plans → error<br/>completed jobs reconcile orchestration status<br/>no chunk resume or user cancellation"]
+    STORE -. persists .-> DB
+    STORE -. persists .-> DISK
+    TEMPLATE -. persists .-> DB
+    VERSION -. persists .-> DB
+    DONE -. persists .-> DB
+    PUBLISH -. persists .-> DISK
+    MIGRATE --> GC
+    DONE --> DELETE
+    SERVER -. next startup .-> RESTART
+  end

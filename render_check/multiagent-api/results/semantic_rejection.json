@@ -1,0 +1,285 @@
+{
+  "case": "semantic_rejection",
+  "request": "Переформулируй требование безопасности из первого файла, сохрани обязательность проверки.",
+  "expected": {
+    "selected": [
+      0
+    ],
+    "required": [
+      "обязан"
+    ],
+    "forbidden": [
+      "может"
+    ],
+    "objects": null,
+    "error": false,
+    "rejected": true
+  },
+  "plan": {
+    "id": "029cea1633fe4849949065190b856ef7",
+    "status": "ready",
+    "step": "План готов",
+    "error": "",
+    "job": null,
+    "plan": {
+      "mode": "compose",
+      "title": "Требование безопасности",
+      "scope": "Переформулировать требование безопасности из первого файла, сохранив обязательность проверки и исходный смысл.",
+      "subject": "",
+      "source_ids": [
+        "8b66d77313ff48ee97b93abb932f905a"
+      ],
+      "sections": [
+        {
+          "title": "Требование безопасности",
+          "goal": "Переформулировать исходное требование с сохранением обязательности проверки, условий и ограничений.",
+          "questions": [
+            "Какая проверка обязательна согласно исходному требованию?",
+            "При каких условиях требуется проверка?"
+          ],
+          "queries": [
+            "Безопасность",
+            "проверка",
+            "обязательно"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 12,
+              "quote": "Безопасность",
+              "source_id": "8b66d77313ff48ee97b93abb932f905a",
+              "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+              "evidence_ids": [
+                "5176913893a19ddb06ad76fb2584a1fa9b3647749ec1d29240a1f5a4d19879e2"
+              ],
+              "name": "safety.docx"
+            },
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 49,
+              "quote": "Оператор обязан проверить питание перед запуском.",
+              "source_id": "8b66d77313ff48ee97b93abb932f905a",
+              "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+              "evidence_ids": [
+                "0d42dcffb17dfd72283de703d1e9068548bf16390378c409ba900a60f06038a2"
+              ],
+              "name": "safety.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Переформулируй требование безопасности из первого файла, сохрани обязательность проверки.",
+      "snapshots": [
+        {
+          "id": "8b66d77313ff48ee97b93abb932f905a",
+          "name": "safety.docx",
+          "draft": null,
+          "revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "db8c6f706d62424fa42fb051b02ac42e",
+        "name": "Требование безопасности.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Требование безопасности",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "completion": {
+    "id": "029cea1633fe4849949065190b856ef7",
+    "status": "done",
+    "step": "Готово",
+    "error": "",
+    "job": "b3c661aaaa5a4304bbaf90f0ca64e209",
+    "plan": {
+      "mode": "compose",
+      "title": "Требование безопасности",
+      "scope": "Переформулировать требование безопасности из первого файла, сохранив обязательность проверки и исходный смысл.",
+      "subject": "",
+      "source_ids": [
+        "8b66d77313ff48ee97b93abb932f905a"
+      ],
+      "sections": [
+        {
+          "title": "Требование безопасности",
+          "goal": "Переформулировать исходное требование с сохранением обязательности проверки, условий и ограничений.",
+          "questions": [
+            "Какая проверка обязательна согласно исходному требованию?",
+            "При каких условиях требуется проверка?"
+          ],
+          "queries": [
+            "Безопасность",
+            "проверка",
+            "обязательно"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 12,
+              "quote": "Безопасность",
+              "source_id": "8b66d77313ff48ee97b93abb932f905a",
+              "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+              "evidence_ids": [
+                "5176913893a19ddb06ad76fb2584a1fa9b3647749ec1d29240a1f5a4d19879e2"
+              ],
+              "name": "safety.docx"
+            },
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 49,
+              "quote": "Оператор обязан проверить питание перед запуском.",
+              "source_id": "8b66d77313ff48ee97b93abb932f905a",
+              "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+              "evidence_ids": [
+                "0d42dcffb17dfd72283de703d1e9068548bf16390378c409ba900a60f06038a2"
+              ],
+              "name": "safety.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Переформулируй требование безопасности из первого файла, сохрани обязательность проверки.",
+      "snapshots": [
+        {
+          "id": "8b66d77313ff48ee97b93abb932f905a",
+          "name": "safety.docx",
+          "draft": null,
+          "revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "db8c6f706d62424fa42fb051b02ac42e",
+        "name": "Требование безопасности.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Требование безопасности",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "output_text": "Требование безопасностиТребование безопасностиБезопасностьБезопасностьОператор обязан проверить питание перед запуском.",
+  "audit": {
+    "job": "b3c661aaaa5a4304bbaf90f0ca64e209",
+    "status": "done",
+    "fragments": [
+      {
+        "source_id": "8b66d77313ff48ee97b93abb932f905a",
+        "source_heading": "Требование безопасности",
+        "target_heading": "Требование безопасности",
+        "rule": "custom",
+        "source_sha256": "aab038c6acec982f1d803987d4e72cb209246755d47bc91aa1424fb4ef2f361f",
+        "output_sha256": "aab038c6acec982f1d803987d4e72cb209246755d47bc91aa1424fb4ef2f361f",
+        "length_ratio": 1.0,
+        "checks": [
+          "review_warning"
+        ],
+        "fragment_id": 0,
+        "target": 0,
+        "text": "Безопасность\nБезопасность\nОператор обязан проверить питание перед запуском.",
+        "status": "rejected",
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Безопасность",
+            "source_id": "8b66d77313ff48ee97b93abb932f905a",
+            "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+            "evidence_ids": [
+              "5176913893a19ddb06ad76fb2584a1fa9b3647749ec1d29240a1f5a4d19879e2"
+            ],
+            "name": "safety.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Безопасность",
+            "source_id": "8b66d77313ff48ee97b93abb932f905a",
+            "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+            "evidence_ids": [],
+            "name": "safety.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 1,
+            "head": 0,
+            "start": 0,
+            "end": 49,
+            "quote": "Оператор обязан проверить питание перед запуском.",
+            "source_id": "8b66d77313ff48ee97b93abb932f905a",
+            "source_revision": "20cd3a608c9cf9a31a151c4929fbfacbe5a723c5b10ae32f9d01ec779432a7de",
+            "evidence_ids": [
+              "0d42dcffb17dfd72283de703d1e9068548bf16390378c409ba900a60f06038a2"
+            ],
+            "name": "safety.docx"
+          }
+        ],
+        "candidate": "Безопасность\nБезопасность\nОператор может проверить питание перед запуском.",
+        "output_blocks": [
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    ],
+    "warnings": [
+      "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся.",
+      "Требование безопасности → Требование безопасности · Смысловая проверка отклонила фрагмент. Обязательная проверка питания оператором перед запуском заменена на необязательную: «обязан» изменено на «может»."
+    ],
+    "error": ""
+  },
+  "status": "PASS",
+  "problems": [],
+  "calls": {
+    "planner": 1,
+    "generator": 1,
+    "reviewer": 1
+  },
+  "peak_generator_calls": 1
+}

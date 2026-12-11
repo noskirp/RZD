@@ -1,0 +1,708 @@
+{
+  "case": "objects",
+  "request": "Подготовь раздел об оборудовании по первому файлу с исходной таблицей и рисунком.",
+  "expected": {
+    "selected": [
+      0
+    ],
+    "required": [],
+    "forbidden": [],
+    "ordered": [],
+    "objects": {
+      "tbl": 1,
+      "drawing": 1
+    },
+    "error": false,
+    "rejected": false
+  },
+  "plan": {
+    "id": "a1be3c00ba5d403eac63d8968eb94b36",
+    "status": "ready",
+    "step": "План готов",
+    "error": "",
+    "job": null,
+    "plan": {
+      "mode": "compose",
+      "title": "Оборудование",
+      "scope": "Подготовить раздел об оборудовании по первому файлу с исходной таблицей и рисунком.",
+      "subject": "",
+      "source_ids": [
+        "2a9ef5e690fe43f0925b9ba32e30d84b"
+      ],
+      "sections": [
+        {
+          "title": "Оборудование",
+          "goal": "Представить сведения об оборудовании из первого файла, включив исходную таблицу и рисунок.",
+          "questions": [
+            "Какое оборудование описано в файле?",
+            "Какие исходные таблица и рисунок относятся к оборудованию?"
+          ],
+          "queries": [
+            "Оборудование",
+            "таблица",
+            "рисунок"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 12,
+              "quote": "Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "5c2742dfa6e21af768ed59f492d1b97adc5ecb2c58eefc340c7bd5b83e8bdda4"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 4,
+              "head": 0,
+              "start": 0,
+              "end": 24,
+              "quote": "Рисунок 1 – Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "aa80ecd88059181bf9d0334e684d728635f273b07b55c332978a93d6d068efc8"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 24,
+              "quote": "Таблица 1 – Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "e7e0e973b5ae105105c8a3fbc240b542db596e10eb90d8fc6560d6a0d621eee1"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 8,
+              "quote": "Параметр",
+              "row": 0,
+              "column": 0,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "4d4768b20f121e525b0ba616f48d3f91bca11e80778d7beda138eac7a6211533"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 8,
+              "quote": "Значение",
+              "row": 0,
+              "column": 1,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "c6ed9bbbd4b10baf9e1f1878c559a75915913322c873a7000ce873a94e9ef530"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 4,
+              "quote": "24 В",
+              "row": 1,
+              "column": 1,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "a49a6e8e0448e801d160bd4e9f103eb8e5dd8433c5a7923557f493af02d9bf1c"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 10,
+              "quote": "Напряжение",
+              "row": 1,
+              "column": 0,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "be5ceaffcce73c105b624b0c3c2315d8f0ca68545c8bb2c6ff09ffbd40940e50"
+              ],
+              "name": "equipment.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Подготовь раздел об оборудовании по первому файлу с исходной таблицей и рисунком.",
+      "snapshots": [
+        {
+          "id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+          "name": "equipment.docx",
+          "draft": null,
+          "revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "5c0c200067ca4a4c8e706d812db16aa2",
+        "name": "Оборудование.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Оборудование",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "completion": {
+    "id": "a1be3c00ba5d403eac63d8968eb94b36",
+    "status": "done",
+    "step": "Готово",
+    "error": "",
+    "job": "83d5d53c8af3455abd7ca7784ab8bf60",
+    "plan": {
+      "mode": "compose",
+      "title": "Оборудование",
+      "scope": "Подготовить раздел об оборудовании по первому файлу с исходной таблицей и рисунком.",
+      "subject": "",
+      "source_ids": [
+        "2a9ef5e690fe43f0925b9ba32e30d84b"
+      ],
+      "sections": [
+        {
+          "title": "Оборудование",
+          "goal": "Представить сведения об оборудовании из первого файла, включив исходную таблицу и рисунок.",
+          "questions": [
+            "Какое оборудование описано в файле?",
+            "Какие исходные таблица и рисунок относятся к оборудованию?"
+          ],
+          "queries": [
+            "Оборудование",
+            "таблица",
+            "рисунок"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 12,
+              "quote": "Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "5c2742dfa6e21af768ed59f492d1b97adc5ecb2c58eefc340c7bd5b83e8bdda4"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 4,
+              "head": 0,
+              "start": 0,
+              "end": 24,
+              "quote": "Рисунок 1 – Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "aa80ecd88059181bf9d0334e684d728635f273b07b55c332978a93d6d068efc8"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 24,
+              "quote": "Таблица 1 – Оборудование",
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "e7e0e973b5ae105105c8a3fbc240b542db596e10eb90d8fc6560d6a0d621eee1"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 8,
+              "quote": "Параметр",
+              "row": 0,
+              "column": 0,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "4d4768b20f121e525b0ba616f48d3f91bca11e80778d7beda138eac7a6211533"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 8,
+              "quote": "Значение",
+              "row": 0,
+              "column": 1,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "c6ed9bbbd4b10baf9e1f1878c559a75915913322c873a7000ce873a94e9ef530"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 4,
+              "quote": "24 В",
+              "row": 1,
+              "column": 1,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "a49a6e8e0448e801d160bd4e9f103eb8e5dd8433c5a7923557f493af02d9bf1c"
+              ],
+              "name": "equipment.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 0,
+              "start": 0,
+              "end": 10,
+              "quote": "Напряжение",
+              "row": 1,
+              "column": 0,
+              "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+              "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+              "evidence_ids": [
+                "be5ceaffcce73c105b624b0c3c2315d8f0ca68545c8bb2c6ff09ffbd40940e50"
+              ],
+              "name": "equipment.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Подготовь раздел об оборудовании по первому файлу с исходной таблицей и рисунком.",
+      "snapshots": [
+        {
+          "id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+          "name": "equipment.docx",
+          "draft": null,
+          "revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "5c0c200067ca4a4c8e706d812db16aa2",
+        "name": "Оборудование.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Оборудование",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "output_text": "ОборудованиеОборудованиеОборудованиеПараметр\tЗначениеНапряжение\t24 ВТаблица 1 – ОборудованиеПараметрЗначениеНапряжение24 ВРисунок 1 – Оборудование",
+  "audit": {
+    "job": "83d5d53c8af3455abd7ca7784ab8bf60",
+    "status": "done",
+    "fragments": [
+      {
+        "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+        "source_heading": "Оборудование",
+        "target_heading": "Оборудование",
+        "rule": "custom",
+        "source_sha256": "0f1a449ef7c5e46b9173cf6cbf9350d283c3becd9f92d303d0b414359ebc25eb",
+        "output_sha256": "c29a38e31ad0f0f4d6039fc5c76acdfc33886450a99ec46a888ecd546cf801a9",
+        "length_ratio": 0.338,
+        "checks": [
+          "semantic_review"
+        ],
+        "fragment_id": 0,
+        "target": 0,
+        "text": "Оборудование\nПараметр\tЗначение\nНапряжение\t24 В",
+        "status": "reviewed",
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Оборудование",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [
+              "5c2742dfa6e21af768ed59f492d1b97adc5ecb2c58eefc340c7bd5b83e8bdda4"
+            ],
+            "name": "equipment.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Оборудование",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 8,
+            "quote": "Параметр",
+            "row": 0,
+            "column": 0,
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [
+              "4d4768b20f121e525b0ba616f48d3f91bca11e80778d7beda138eac7a6211533"
+            ],
+            "name": "equipment.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Оборудование",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 8,
+            "quote": "Параметр",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "row_header",
+            "row": 0,
+            "column": 0
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 8,
+            "quote": "Значение",
+            "row": 0,
+            "column": 1,
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [
+              "c6ed9bbbd4b10baf9e1f1878c559a75915913322c873a7000ce873a94e9ef530"
+            ],
+            "name": "equipment.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Оборудование",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 8,
+            "quote": "Значение",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "column_header",
+            "row": 0,
+            "column": 1
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 10,
+            "quote": "Напряжение",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "row_header",
+            "row": 1,
+            "column": 0
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 4,
+            "quote": "24 В",
+            "row": 1,
+            "column": 1,
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [
+              "a49a6e8e0448e801d160bd4e9f103eb8e5dd8433c5a7923557f493af02d9bf1c"
+            ],
+            "name": "equipment.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 12,
+            "quote": "Оборудование",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 8,
+            "quote": "Параметр",
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [],
+            "name": "equipment.docx",
+            "role": "column_header",
+            "row": 0,
+            "column": 0
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 10,
+            "quote": "Напряжение",
+            "row": 1,
+            "column": 0,
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "evidence_ids": [
+              "be5ceaffcce73c105b624b0c3c2315d8f0ca68545c8bb2c6ff09ffbd40940e50"
+            ],
+            "name": "equipment.docx"
+          }
+        ],
+        "output_blocks": [
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "fragment_id": 1,
+        "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+        "source_heading": "Оборудование",
+        "target_heading": "Оборудование",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "table",
+        "source_sha256": "cd9d3e466bc09e9fab2f80c87bf714b7e74e25e9abdb86b19c15caf03cd92156",
+        "output_sha256": "cd9d3e466bc09e9fab2f80c87bf714b7e74e25e9abdb86b19c15caf03cd92156",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "name": "equipment.docx",
+            "location": "body",
+            "item": 1,
+            "head": 0,
+            "start": 0,
+            "end": 24,
+            "quote": "Таблица 1 – Оборудование"
+          }
+        ],
+        "output_blocks": [
+          "5"
+        ]
+      },
+      {
+        "fragment_id": 2,
+        "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+        "source_heading": "Оборудование",
+        "target_heading": "Оборудование",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "table",
+        "source_sha256": "4dc09c37b297be4f3602225af9a77f299b7144c855f2c28dcd8f31314d9f0b57",
+        "output_sha256": "4dc09c37b297be4f3602225af9a77f299b7144c855f2c28dcd8f31314d9f0b57",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "name": "equipment.docx",
+            "location": "body",
+            "item": 2,
+            "head": 0,
+            "start": 0,
+            "end": 30,
+            "quote": "ПараметрЗначениеНапряжение24 В"
+          }
+        ],
+        "output_blocks": [
+          "6"
+        ]
+      },
+      {
+        "fragment_id": 3,
+        "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+        "source_heading": "Оборудование",
+        "target_heading": "Оборудование",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "figure",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "name": "equipment.docx",
+            "location": "body",
+            "item": 3,
+            "head": -1,
+            "start": 0,
+            "end": 0,
+            "quote": ""
+          }
+        ],
+        "output_blocks": [
+          "7"
+        ]
+      },
+      {
+        "fragment_id": 4,
+        "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+        "source_heading": "Оборудование",
+        "target_heading": "Оборудование",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "figure",
+        "source_sha256": "dbb55b6e0e6b1e03231c258bcba1435685e46d5ada438619cc92dce53d619672",
+        "output_sha256": "dbb55b6e0e6b1e03231c258bcba1435685e46d5ada438619cc92dce53d619672",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "source_id": "2a9ef5e690fe43f0925b9ba32e30d84b",
+            "source_revision": "edce34d0afa8f293ba17a82618a4dde0ed7229b6ef5f8cc521289ddee1cf805e",
+            "name": "equipment.docx",
+            "location": "body",
+            "item": 4,
+            "head": 0,
+            "start": 0,
+            "end": 24,
+            "quote": "Рисунок 1 – Оборудование"
+          }
+        ],
+        "output_blocks": [
+          "8"
+        ]
+      }
+    ],
+    "warnings": [
+      "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+    ],
+    "error": ""
+  },
+  "status": "PASS",
+  "problems": [],
+  "calls": {
+    "planner": 1,
+    "generator": 1,
+    "reviewer": 1
+  },
+  "peak_generator_calls": 1
+}

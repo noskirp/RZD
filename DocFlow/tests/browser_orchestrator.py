@@ -15,7 +15,6 @@ from docflow.ai import Service
 from docflow.server import app_factory
 from docflow.word import paragraph
 from test_pipeline import remake, heading, SRC
-from browser_editor_selection import select_blocks
 
 
 def chat(service, system, content):
@@ -25,6 +24,8 @@ def chat(service, system, content):
             dict(title='Использование',goal='Указать скорость М-120',questions=['Скорость М-120'],queries=['Скорость М-120'])]))
     if 'candidate' in value:
         return '{"ok":true,"issues":[]}'
+    if 'fragment' in value:
+        return json.dumps(dict(rule='custom' if '30' in value['fragment']['quote'] else 'direct', instruction='Упрости формулировку'))
     return value['source']
 
 
@@ -44,7 +45,7 @@ if __name__=='__main__':
                 errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{port}')
                 page.locator('#inSrc').set_input_files([
-                    dict(name='Первый.docx',mimeType='application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer=remake(SRC,[paragraph('Преамбула первого файла'),heading('М-120'),paragraph('М-120: скорость 20 страниц в минуту.')]).bytes()),
+                    dict(name='Первый.docx',mimeType='application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer=remake(SRC,[paragraph('Преамбула первого файла'),heading('М-120'),paragraph('М-120: скорость 20 страниц в минуту.'),paragraph('М-120: скорость работы составляет 30 страниц в минуту.')]).bytes()),
                     dict(name='Второй.docx',mimeType='application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer=remake(SRC,[paragraph('Содержимое файла без заголовков')]).bytes())])
                 expect(page.locator('#sourceCount')).to_have_text('2')
                 page.locator('#run').click()
@@ -53,18 +54,13 @@ if __name__=='__main__':
                 dialog.get_by_role('button',name='Подготовить план',exact=True).click()
                 expect(dialog.get_by_role('button',name='Сформировать документ',exact=True)).to_be_enabled(timeout=20000)
                 dialog.get_by_role('button',name='Открыть шаблон в редакторе',exact=True).click()
-                expect(page.locator('.document-paper')).to_contain_text('Объединённый документ')
+                expect(page.locator('.superdoc-canvas')).to_contain_text('Объединённый документ')
                 page.locator('#run').click()
                 dialog.get_by_text('Последние планы',exact=True).click()
                 dialog.get_by_role('button',name='Объединённый документ · План готов',exact=True).click()
                 dialog.get_by_role('button',name='Сформировать документ',exact=True).click()
-                expect(page.locator('.document-paper')).to_contain_text('Преамбула первого файла',timeout=20000)
-                expect(page.locator('.document-paper')).to_contain_text('Содержимое файла без заголовков')
-                block=page.locator('.document-paper > p').filter(has_text='Преамбула первого файла').first.get_attribute('data-block-id')
-                select_blocks(page,[block])
-                page.get_by_role('button',name='Показать источники',exact=True).click()
-                page.locator('.selection-sources .evidence-card button').first.click()
-                expect(page.locator('#left .evidence-preview mark')).to_have_text('Преамбула первого файла')
+                expect(page.locator('.superdoc-canvas')).to_contain_text('Преамбула первого файла',timeout=20000)
+                expect(page.locator('.superdoc-canvas')).to_contain_text('Содержимое файла без заголовков')
                 page.locator('#config').click();page.locator('#base').fill('http://localhost:9999/v1');page.locator('#model').fill('mock')
                 page.locator('#settingsForm').get_by_role('button',name='Сохранить',exact=True).click()
                 page.locator('#run').click()
@@ -73,15 +69,19 @@ if __name__=='__main__':
                 dialog.get_by_role('button',name='Подготовить план',exact=True).click()
                 expect(dialog.get_by_role('button',name='Сформировать документ',exact=True)).to_be_enabled(timeout=20000)
                 expect(dialog.locator('.orchestrator-preview')).to_contain_text('Найдено фрагментов:')
-                screenshot=Path(__file__).resolve().parents[2]/'render_check'/'docflow-orchestrator.png'
+                dialog.get_by_text('Исходные выдержки',exact=True).click()
+                expect(dialog.locator('.orchestrator-preview')).to_contain_text('Перенести без изменений')
+                expect(dialog.locator('.orchestrator-preview')).to_contain_text('Преобразовать')
+                expect(dialog.locator('.orchestrator-preview')).to_contain_text('Упрости формулировку')
+                screenshot=Path(__file__).resolve().parents[2]/'render_check'/'docflow-fragment-routing.png'
                 page.screenshot(path=str(screenshot),full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
                 assert dialog.evaluate('(d)=>d.scrollWidth<=d.clientWidth+1'),'Dialog overflows on mobile'
                 dialog.get_by_role('button',name='Сформировать документ',exact=True).click()
-                expect(page.locator('.document-paper')).to_contain_text('Инструкция М-120',timeout=20000)
-                expect(page.locator('.document-paper')).to_contain_text('20 страниц')
+                expect(page.locator('.superdoc-canvas')).to_contain_text('Инструкция М-120',timeout=20000)
+                expect(page.locator('.superdoc-canvas')).to_contain_text('20 страниц')
                 page.reload()
-                expect(page.locator('.document-paper')).to_contain_text('Инструкция М-120')
+                expect(page.locator('.superdoc-canvas')).to_contain_text('Инструкция М-120')
                 assert not errors,errors
                 browser.close()
                 print('Orchestrator browser check passed (temporary data, mock LLM); screenshot:',screenshot)

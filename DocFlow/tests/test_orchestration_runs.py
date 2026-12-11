@@ -15,6 +15,165 @@ from copy import deepcopy
 
 
 class OrchestrationRuns(TestCase):
+    def test_compose_routes_each_fragment_and_keeps_mixed_order(self):
+        source = remake(SRC, [paragraph('Скорость 20 страниц в минуту.'),
+            paragraph('Скорость работы составляет 30 страниц в минуту.'),
+            paragraph('Скорость 40 страниц в минуту.')])
+        generated = []
+        def chat(svc, system, content):
+            value = json.loads(content)
+            if 'documents' in value:
+                return json.dumps(dict(mode='compose', title='Скорость', sections=[
+                    dict(title='Параметры', queries=['Скорость'])]))
+            if 'fragment' in value:
+                rewrite = '30' in value['fragment']['quote']
+                return json.dumps(dict(rule='custom' if rewrite else 'direct',
+                    instruction='Упрости формулировку' if rewrite else ''))
+            if 'candidate' in value:
+                return '{"ok":true,"issues":[]}'
+            generated.append(value['source'])
+            return value['source'].replace('Скорость работы составляет', 'Скорость')
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'speed.docx', source)
+            cfg = {'base':'http://localhost/v1', 'model':'mock'}
+            result = c.post('/api/orchestrations', json={'sources':[ident],
+                'request':'Первый и последний фрагменты перенеси дословно, средний упрости', 'service':cfg})
+            path = '/api/orchestrations/' + result.json()['id']
+            ready = self.wait(c, path, ('ready','error'))
+            self.assertEqual(ready['status'], 'ready', ready)
+            evidence = ready['plan']['sections'][0]['evidence']
+            self.assertEqual([e.get('rule') for e in evidence], ['direct','custom','direct'])
+            job = c.post(path+'/run', json={'service':cfg}).json()['id']
+            finished = self.wait(c, path, ('done','error'))
+            self.assertEqual(finished['status'], 'done', finished)
+            output = text(Word(c.get('/api/jobs/'+job+'/file').content).body)
+            phrases = ['Скорость 20 страниц в минуту.', 'Скорость 30 страниц в минуту.', 'Скорость 40 страниц в минуту.']
+            self.assertEqual([output.index(s) for s in phrases], sorted(output.index(s) for s in phrases))
+            self.assertEqual(generated, ['Скорость работы составляет 30 страниц в минуту.'])
+            audit = c.get('/api/jobs/'+job+'/audit').json()['fragments']
+            self.assertEqual([r['rule'] for r in audit], ['direct','custom','direct'])
+            for record in audit:
+                self.assertEqual(record['evidence'][0]['source_id'], ident)
+                self.assertEqual(record['evidence'][0]['quote'], text(source.body[record['evidence'][0]['item']]))
+
+    def test_full_copy_uppercase_keeps_all_selected_text_and_tables_without_llm(self):
+        table=E.Element(w('tbl'))
+        E.SubElement(E.SubElement(table,w('tr')),w('tc')).append(paragraph('Значение 12 Вт'))
+        first=remake(SRC,[paragraph('Первый источник ALFA-731'),table])
+        second=remake(SRC,[paragraph('Второй источник BRAVO-964')])
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), TestClient(app_factory(folder)) as c:
+            ids=[self.upload(c,'A.docx',first),self.upload(c,'B.docx',second)]
+            with mock.patch.object(Service,'chat',side_effect=AssertionError('No model needed')):
+                result=c.post('/api/orchestrations',json={'sources':ids,'mode':'copy_full','request':'Сделай всё капсом, перенеси полностью'})
+                path='/api/orchestrations/'+result.json()['id']
+                self.assertEqual(self.wait(c,path,('ready','error'))['status'],'ready')
+                job=c.post(path+'/run',json={}).json()['id']
+                self.assertEqual(self.wait(c,path,('done','error'))['status'],'done')
+                output=Word(c.get('/api/jobs/'+job+'/file').content)
+                value=text(output.body)
+                self.assertEqual(value,value.upper())
+                for phrase in ('ПЕРВЫЙ ИСТОЧНИК ALFA-731','ВТОРОЙ ИСТОЧНИК BRAVO-964','ЗНАЧЕНИЕ 12 ВТ'):
+                    self.assertIn(phrase,value)
+                self.assertEqual(len(list(output.body.iter(w('tbl')))),1)
+
+    def test_compose_direct_fragments_run_without_generator_settings(self):
+        source = remake(SRC, [paragraph('Скорость 20 страниц в минуту.')])
+        def chat(svc, system, content):
+            value = json.loads(content)
+            if 'documents' in value:
+                return json.dumps(dict(mode='compose', title='Выдержка', sections=[
+                    dict(title='Параметры', queries=['Скорость'])]))
+            if 'fragment' in value:
+                return '{"rule":"direct","instruction":""}'
+            raise AssertionError('Direct must not call generator or reviewer')
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'speed.docx', source)
+            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Перенеси сведения о скорости дословно',
+                'service':{'base':'http://localhost/v1','model':'mock'}})
+            path = '/api/orchestrations/' + result.json()['id']
+            ready = self.wait(c, path, ('ready','error'))
+            self.assertEqual(ready['status'], 'ready', ready)
+            legacy = deepcopy(ready['plan'])
+            legacy['sections'][0]['evidence'][0].pop('rule')
+            with c.app.state.store.db() as db:
+                db.execute('UPDATE orchestrations SET data=? WHERE id=?', (json.dumps(legacy), result.json()['id']))
+            self.assertEqual(c.post(path+'/run', json={}).status_code, 409)
+            with c.app.state.store.db() as db:
+                db.execute('UPDATE orchestrations SET data=? WHERE id=?', (json.dumps(ready['plan']), result.json()['id']))
+            response = c.post(path+'/run', json={})
+            self.assertEqual(response.status_code, 202, response.text)
+            job = response.json()['id']
+            finished = self.wait(c, path, ('done','error'))
+            self.assertEqual(finished['status'], 'done', finished)
+            self.assertIn('Скорость 20 страниц в минуту.', text(Word(c.get('/api/jobs/'+job+'/file').content).body))
+            audit = c.get('/api/jobs/'+job+'/audit').json()['fragments']
+            self.assertEqual([r['status'] for r in audit], ['direct'])
+            self.assertEqual(audit[0]['source_sha256'], audit[0]['output_sha256'])
+
+    def test_fragment_routing_repairs_schema_but_does_not_retry_provider_errors(self):
+        from docflow.orchestration_runs import route_fragments
+        source = remake(SRC, [paragraph('Скорость 20 страниц в минуту.')])
+        section = dict(title='Параметры', goal='', questions=[], evidence=[dict(
+            source_id='s', source_revision='rev', item=0, head=-1,
+            start=0, end=29, quote='Скорость 20 страниц в минуту.')])
+        plan = dict(request='Перенеси дословно', scope='', subject='')
+        svc = Service()
+        for invalid in ('not JSON', '{"rule":"all_direct"}', '{"rule":"custom","instruction":""}'):
+            with self.subTest(invalid=invalid), mock.patch.object(svc, 'chat', side_effect=[invalid, '{"rule":"direct"}']):
+                result = route_fragments({'s':source}, plan, deepcopy(section), svc)
+                self.assertEqual(result[0]['rule'], 'direct')
+                self.assertEqual(result[0]['quote'], 'Скорость 20 страниц в минуту.')
+        with mock.patch.object(svc, 'chat', side_effect=ServiceError('HTTP 401')) as chat:
+            with self.assertRaisesRegex(ServiceError, '401'):
+                route_fragments({'s':source}, plan, deepcopy(section), svc)
+            self.assertEqual(chat.call_count, 1)
+
+    def test_direct_table_quote_is_not_lost_or_duplicated(self):
+        for label in ('Скорость 20', 'Согласовано 20'):
+            with self.subTest(label=label):
+                table = E.Element(w('tbl'))
+                E.SubElement(E.SubElement(table,w('tr')),w('tc')).append(paragraph(label))
+                def chat(svc, system, content):
+                    value = json.loads(content)
+                    if 'documents' in value:
+                        return json.dumps(dict(mode='compose', title='Выдержка', sections=[
+                            dict(title='Данные', queries=[label])]))
+                    if 'fragment' in value:
+                        return '{"rule":"direct"}'
+                    raise AssertionError('No generation for direct')
+                with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service,'chat',chat), TestClient(app_factory(folder)) as c:
+                    ident = self.upload(c,'table.docx',remake(SRC,[table]))
+                    result = c.post('/api/orchestrations',json={'sources':[ident],'request':'Перенеси '+label,
+                        'service':{'base':'http://localhost/v1','model':'mock'}})
+                    path = '/api/orchestrations/'+result.json()['id']
+                    ready = self.wait(c,path,('ready','error'))
+                    self.assertEqual(ready['status'],'ready',ready)
+                    self.assertTrue(ready['plan']['sections'][0]['evidence'])
+                    job = c.post(path+'/run',json={}).json()['id']
+                    done = self.wait(c,path,('done','error'))
+                    self.assertEqual(done['status'],'done',done)
+                    self.assertEqual(text(Word(c.get('/api/jobs/'+job+'/file').content).body).count(label),1)
+
+    def test_long_evidence_routes_chunks_with_exact_source_offsets(self):
+        from docflow.orchestration_runs import route_fragments
+        quote = ('Параметр 20. '*600).rstrip()
+        source = remake(SRC, [paragraph(quote)])
+        section = dict(title='Параметры', goal='', questions=[], evidence=[dict(
+            source_id='s', source_revision='rev', item=0, head=-1,
+            start=0, end=len(quote), quote=quote)])
+        def chat(svc, system, content):
+            fragment = json.loads(content)['fragment']
+            self.assertLessEqual(len(fragment['quote']), 6000)
+            return json.dumps(dict(rule='direct' if fragment['start']==0 else 'custom', instruction='Упрости'))
+        with mock.patch.object(Service, 'chat', chat):
+            routed = route_fragments({'s':source}, dict(request='Первая часть дословно, остальное упрости', scope='', subject=''), section, Service())
+        self.assertEqual([e['rule'] for e in routed], ['direct','custom'])
+        self.assertEqual(routed[0]['instruction'], '')
+        self.assertEqual(routed[0]['start'], 0)
+        self.assertEqual(routed[-1]['end'], len(quote))
+        for fragment in routed:
+            self.assertEqual(text(source.body[0])[fragment['start']:fragment['end']], fragment['quote'])
+
     def test_auto_copy_only_requested_document_from_three_sources(self):
         cfg={'base':'http://localhost/v1','model':'mock'}
         for selected in (0,1,2):
@@ -107,6 +266,8 @@ class OrchestrationRuns(TestCase):
             value = json.loads(content)
             if 'documents' in value:
                 return json.dumps(proposed)
+            if 'fragment' in value:
+                return '{"rule":"custom","instruction":"Подготовь фрагмент для раздела"}'
             if 'candidate' in value:
                 return '{"ok":true,"issues":[]}'
             return value['source']
@@ -205,6 +366,8 @@ class OrchestrationRuns(TestCase):
                                    queries=['Скорость М-120'], missing_data=[])]))
             if 'candidate' in payload:
                 return '{"ok":true,"issues":[]}'
+            if 'fragment' in payload:
+                return '{"rule":"custom","instruction":"Подготовь фрагмент для раздела"}'
             return payload['source']
 
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
@@ -307,6 +470,7 @@ class OrchestrationRuns(TestCase):
         def chat(svc,system,content):
             value=json.loads(content)
             if 'documents' in value:return json.dumps(proposed)
+            if 'fragment' in value:return '{"rule":"custom","instruction":"Подготовь фрагмент для раздела"}'
             if 'candidate' in value:return '{"ok":true,"issues":[]}'
             payloads.append(value)
             return value['source']
@@ -318,8 +482,8 @@ class OrchestrationRuns(TestCase):
             self.assertEqual(self.wait(c,path,('ready','error'))['status'],'ready')
             job=c.post(path+'/run',json={'service':cfg}).json()['id']
             self.assertEqual(self.wait(c,path,('done','error'))['status'],'done')
-            self.assertIn('Скорость, стр/мин',payloads[0]['source'])
-            self.assertTrue(any(ref.get('column_header')=='Скорость, стр/мин' and ref['quote']=='20' for ref in payloads[0]['reference_context']))
+            self.assertTrue(any('Скорость, стр/мин' in payload['source'] for payload in payloads))
+            self.assertTrue(any(ref.get('column_header')=='Скорость, стр/мин' and ref['quote']=='20' for payload in payloads for ref in payload['reference_context']))
             audit=c.get('/api/jobs/'+job+'/audit').json()['fragments']
             for evidence in [e for record in audit for e in record['evidence']]:
                 params={k:evidence[k] for k in ('head','item','start','end','location','row','column') if k in evidence}
@@ -336,6 +500,7 @@ class OrchestrationRuns(TestCase):
             nonlocal current,peak
             value=json.loads(content)
             if 'documents' in value:return json.dumps(proposed)
+            if 'fragment' in value:return '{"rule":"custom","instruction":"Подготовь фрагмент для раздела"}'
             if 'candidate' in value:return '{"ok":true,"issues":[]}'
             self.assertLessEqual(len(value['source']),6000)
             with lock:

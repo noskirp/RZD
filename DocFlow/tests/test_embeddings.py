@@ -46,33 +46,16 @@ class EmbeddingTests(TestCase):
         encoded = []
         holder = SimpleNamespace(headers=[{'text': 'Согласование документов'}], groups=[[]])
         source = {'source': [(0, [1.0, 0.0])]}
-        def encode(session, tokenizer, batch):
+        def encode(batch, **kwargs):
             encoded.extend(batch)
             return [[1.0, 0.0] for _ in batch]
-        with mock.patch('docflow.embeddings.model', return_value=(FakeTokenizer(), object())), mock.patch('docflow.embeddings.encode_onnx', side_effect=encode):
+        with mock.patch('docflow.embeddings.model'), mock.patch('docflow.embeddings.encode', side_effect=encode):
             target = embeddings.embed_document(holder)
         self.assertEqual(encoded, ['Согласование документов'])
         target = [(-i - 1, vector) for i, vector in target]
         self.assertEqual(embeddings.rank_sources(source, target), [
             {'source': 'source', 'head': 0, 'target': 0, 'score': 1.0}
         ])
-
-    def test_onnx_pooling_ignores_padding_and_normalizes(self):
-        from docflow.embeddings import encode_onnx
-        class Tokenizer:
-            def encode_batch(self, chunks):
-                from types import SimpleNamespace
-                return [SimpleNamespace(ids=[0, 1, 1], attention_mask=[1, 1, 0], type_ids=[0, 0, 0])]
-        class Session:
-            def get_inputs(self):
-                from types import SimpleNamespace
-                return [SimpleNamespace(name=n) for n in ('input_ids', 'attention_mask', 'token_type_ids')]
-            def run(self, outputs, feeds):
-                import numpy as np
-                return [np.array([[[3., 0.], [0., 4.], [100., 100.]]])]
-        vector = encode_onnx(Session(), Tokenizer(), ['x'])[0]
-        self.assertAlmostEqual(float(vector[0]), 0.6)
-        self.assertAlmostEqual(float(vector[1]), 0.8)
 
     def test_section_preview_is_bounded_and_private(self):
         with TemporaryDirectory() as tmp, mock.patch('docflow.embeddings.embed_document', return_value=[]), TestClient(app_factory(tmp)) as c:
@@ -130,10 +113,10 @@ class EmbeddingTests(TestCase):
         from types import SimpleNamespace
         chunks = []
         doc = SimpleNamespace(headers=[{'text': 'Заголовок'}], groups=[[SimpleNamespace(kind='text', value=' '.join(['слово'] * 18))]])
-        def encode(session, tokenizer, batch):
+        def encode(batch, **kwargs):
             chunks.extend(batch)
             return [[1.0, 0.0] for _ in batch]
-        with mock.patch('docflow.embeddings.model', return_value=(FakeTokenizer(), object())), mock.patch('docflow.embeddings.encode_onnx', side_effect=encode):
+        with mock.patch('docflow.embeddings.model'), mock.patch('docflow.embeddings.encode', side_effect=encode):
             result = embeddings.embed_document(doc)
         self.assertGreater(len(result), 1)
         self.assertEqual(chunks[0], 'Заголовок')
@@ -144,7 +127,7 @@ class EmbeddingTests(TestCase):
         from types import SimpleNamespace
         chunks = []
         doc = SimpleNamespace(headers=[{'text': 'Нужный заголовок'}], groups=[[SimpleNamespace(kind='text', value='Тело раздела не должно попасть в эмбеддинг')]])
-        with mock.patch('docflow.embeddings.model', return_value=(FakeTokenizer(), object())), mock.patch('docflow.embeddings.encode_onnx', side_effect=lambda session, tokenizer, batch: chunks.extend(batch) or [[1.0, 0.0] for _ in batch]):
+        with mock.patch('docflow.embeddings.model'), mock.patch('docflow.embeddings.encode', side_effect=lambda batch, **kwargs: chunks.extend(batch) or [[1.0, 0.0] for _ in batch]):
             embeddings.embed_document(doc)
         self.assertEqual(chunks[0], doc.headers[0]['text'])
         self.assertEqual(len(chunks), 2)
@@ -152,7 +135,7 @@ class EmbeddingTests(TestCase):
     def test_embed_document_accepts_cached_sentence_transformer(self):
         from types import SimpleNamespace
         class Encoder:
-            def __init__(self): self.chunks = []; self.tokenizer = FakeTokenizer()
+            def __init__(self): self.chunks = []; self.tokenizer = FakeTokenizer(); self.prompts = {}
             def encode(self, chunks, **kwargs):
                 self.chunks.extend(chunks)
                 return [[1.0, 0.0] for _ in chunks]
@@ -182,13 +165,13 @@ class EmbeddingTests(TestCase):
         from types import SimpleNamespace
         doc = SimpleNamespace(headers=[{'text': 'Тема'}], groups=[[SimpleNamespace(kind='text', value=' '.join(['слово'] * 350))]])
         updates = []
-        with mock.patch('docflow.embeddings.MAX_LENGTH', 8), mock.patch('docflow.embeddings.model', return_value=(FakeTokenizer(), object())), mock.patch('docflow.embeddings.encode_onnx', side_effect=lambda session, tokenizer, batch: [[1.0, 0.0] for _ in batch]), mock.patch('docflow.embeddings.time.monotonic', side_effect=[10, 12, 14, 16]):
+        with mock.patch('docflow.embeddings.token_windows', return_value=[(0,5),(6,11),(12,17),(18,23)]), mock.patch('docflow.embeddings.model'), mock.patch('docflow.embeddings.encode', side_effect=lambda batch, **kwargs: [[1.0, 0.0] for _ in batch]), mock.patch('docflow.embeddings.time.monotonic', side_effect=[10, 12, 14, 16]):
             result = embeddings.embed_document(doc, progress=updates.append)
-        self.assertEqual(len(result), 60)
+        self.assertEqual(len(result), 5)
         self.assertEqual([p['phase'] for p in updates[:2]], ['loading', 'preparing'])
-        self.assertEqual([p['done'] for p in updates[2:]], [0, 32, 60])
+        self.assertEqual([p['done'] for p in updates[2:]], [0, 2, 4, 5])
         self.assertEqual(updates[2]['eta_seconds'], None)
-        self.assertEqual(updates[3]['eta_seconds'], 2)
+        self.assertEqual(updates[3]['eta_seconds'], 3)
         self.assertEqual(updates[-1]['eta_seconds'], 0)
 
     def test_index_suggest_retry_isolation_and_cleanup(self):

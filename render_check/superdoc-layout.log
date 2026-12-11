@@ -1,0 +1,5 @@
+GEOMETRY 1500 {"viewport": 1500, "outerOverflow": false, "toolbarOverflow": false, "canvas": {"x": 344, "width": 1131, "right": 1475}, "page": {"x": 501.5, "width": 816, "right": 1317.5}}
+GEOMETRY 1100 {"viewport": 1100, "outerOverflow": false, "toolbarOverflow": false, "canvas": {"x": 295, "width": 780, "right": 1075}, "page": {"x": 309.640625, "width": 750.719970703125, "right": 1060.360595703125}}
+GEOMETRY 800 {"viewport": 800, "outerOverflow": false, "toolbarOverflow": false, "canvas": {"x": 295, "width": 480, "right": 775}, "page": {"x": 310.59375, "width": 448.800048828125, "right": 759.393798828125}}
+GEOMETRY 390 {"viewport": 390, "outerOverflow": false, "toolbarOverflow": false, "canvas": {"x": 9, "width": 372, "right": 381}, "page": {"x": 23.640625, "width": 342.7200012207031, "right": 366.3606262207031}}
+PASS: document centered and contained at desktop, tablet and mobile widths

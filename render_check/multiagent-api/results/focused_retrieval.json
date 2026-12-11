@@ -1,0 +1,382 @@
+{
+  "case": "focused_retrieval",
+  "request": "Объясни только значение кода E17 из первого файла. Остальные параметры не включай.",
+  "expected": {
+    "selected": [
+      0
+    ],
+    "required": [
+      "E17",
+      "памяти"
+    ],
+    "forbidden": [
+      "99"
+    ],
+    "objects": null,
+    "error": false,
+    "rejected": false
+  },
+  "plan": {
+    "id": "dcb64cd52af74853b512e174cf7d30a2",
+    "status": "ready",
+    "step": "План готов",
+    "error": "",
+    "job": null,
+    "plan": {
+      "mode": "compose",
+      "title": "Значение кода E17",
+      "scope": "Объяснить только значение кода E17 по первому файлу, исключив остальные параметры.",
+      "subject": "",
+      "source_ids": [
+        "5dc53320068540dcbf1992a511b77bd2"
+      ],
+      "sections": [
+        {
+          "title": "Значение кода E17",
+          "goal": "Найти и объяснить расшифровку E17, опираясь на исходный текст.",
+          "questions": [
+            "Что означает код E17 в первом файле?"
+          ],
+          "queries": [
+            "E17",
+            "Диагностика E17"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 42,
+              "quote": "Код E17 означает ошибку внутренней памяти.",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "14eb744bbbfaa4d884b5c8af3ae15fb5c960ac043fb701b3589e27f15041d200"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 1,
+              "start": 0,
+              "end": 16,
+              "quote": "Прочие параметры",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "2732a9315d1181c8fbaec35d37ca617da69b0fca24eaaa3334c30214d2b6a8fc"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 11,
+              "quote": "Диагностика",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "125ebb84ac09258a0f66f0524499d71dc1e7ba8d6ecb6fa194ed2b0862228b3b"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 3,
+              "head": 1,
+              "start": 0,
+              "end": 23,
+              "quote": "Масса устройства 99 кг.",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "38250275ede1589964c8a8cd829c0d4b9058f5eba20d7c093d8ba72270e4e8ef"
+              ],
+              "name": "diagnostic.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Объясни только значение кода E17 из первого файла. Остальные параметры не включай.",
+      "snapshots": [
+        {
+          "id": "5dc53320068540dcbf1992a511b77bd2",
+          "name": "diagnostic.docx",
+          "draft": null,
+          "revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "94d3fb6ba0d042a1881cf8d0d30cbb38",
+        "name": "Значение кода E17.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Значение кода E17",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "completion": {
+    "id": "dcb64cd52af74853b512e174cf7d30a2",
+    "status": "done",
+    "step": "Готово",
+    "error": "",
+    "job": "3403932aa9d14c1987a5cc291a132208",
+    "plan": {
+      "mode": "compose",
+      "title": "Значение кода E17",
+      "scope": "Объяснить только значение кода E17 по первому файлу, исключив остальные параметры.",
+      "subject": "",
+      "source_ids": [
+        "5dc53320068540dcbf1992a511b77bd2"
+      ],
+      "sections": [
+        {
+          "title": "Значение кода E17",
+          "goal": "Найти и объяснить расшифровку E17, опираясь на исходный текст.",
+          "questions": [
+            "Что означает код E17 в первом файле?"
+          ],
+          "queries": [
+            "E17",
+            "Диагностика E17"
+          ],
+          "missing_data": [],
+          "evidence": [
+            {
+              "location": "body",
+              "item": 1,
+              "head": 0,
+              "start": 0,
+              "end": 42,
+              "quote": "Код E17 означает ошибку внутренней памяти.",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "14eb744bbbfaa4d884b5c8af3ae15fb5c960ac043fb701b3589e27f15041d200"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 2,
+              "head": 1,
+              "start": 0,
+              "end": 16,
+              "quote": "Прочие параметры",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "2732a9315d1181c8fbaec35d37ca617da69b0fca24eaaa3334c30214d2b6a8fc"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 0,
+              "head": 0,
+              "start": 0,
+              "end": 11,
+              "quote": "Диагностика",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "125ebb84ac09258a0f66f0524499d71dc1e7ba8d6ecb6fa194ed2b0862228b3b"
+              ],
+              "name": "diagnostic.docx"
+            },
+            {
+              "location": "body",
+              "item": 3,
+              "head": 1,
+              "start": 0,
+              "end": 23,
+              "quote": "Масса устройства 99 кг.",
+              "source_id": "5dc53320068540dcbf1992a511b77bd2",
+              "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+              "evidence_ids": [
+                "38250275ede1589964c8a8cd829c0d4b9058f5eba20d7c093d8ba72270e4e8ef"
+              ],
+              "name": "diagnostic.docx"
+            }
+          ],
+          "retrieval_mode": "hybrid"
+        }
+      ],
+      "request": "Объясни только значение кода E17 из первого файла. Остальные параметры не включай.",
+      "snapshots": [
+        {
+          "id": "5dc53320068540dcbf1992a511b77bd2",
+          "name": "diagnostic.docx",
+          "draft": null,
+          "revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441"
+        }
+      ],
+      "warnings": [
+        "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+      ],
+      "template": {
+        "id": "94d3fb6ba0d042a1881cf8d0d30cbb38",
+        "name": "Значение кода E17.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "Значение кода E17",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "output_text": "Значение кода E17Значение кода E17ДиагностикаКод E17 означает ошибку внутренней памяти.Прочие параметрыДиагностикаПрочие параметрыМасса устройства 99 кг.",
+  "audit": {
+    "job": "3403932aa9d14c1987a5cc291a132208",
+    "status": "done",
+    "fragments": [
+      {
+        "source_id": "5dc53320068540dcbf1992a511b77bd2",
+        "source_heading": "Значение кода E17",
+        "target_heading": "Значение кода E17",
+        "rule": "custom",
+        "source_sha256": "d025a9a03dc018bcee9bb71ef4e437834f0fef101337a715858c87d9f3f6651a",
+        "output_sha256": "d025a9a03dc018bcee9bb71ef4e437834f0fef101337a715858c87d9f3f6651a",
+        "length_ratio": 1.0,
+        "checks": [
+          "semantic_review"
+        ],
+        "fragment_id": 0,
+        "target": 0,
+        "text": "Диагностика\nКод E17 означает ошибку внутренней памяти.\nПрочие параметры\nДиагностика\nПрочие параметры\nМасса устройства 99 кг.",
+        "status": "reviewed",
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 11,
+            "quote": "Диагностика",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [],
+            "name": "diagnostic.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 1,
+            "head": 0,
+            "start": 0,
+            "end": 42,
+            "quote": "Код E17 означает ошибку внутренней памяти.",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [
+              "14eb744bbbfaa4d884b5c8af3ae15fb5c960ac043fb701b3589e27f15041d200"
+            ],
+            "name": "diagnostic.docx"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 1,
+            "start": 0,
+            "end": 16,
+            "quote": "Прочие параметры",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [
+              "2732a9315d1181c8fbaec35d37ca617da69b0fca24eaaa3334c30214d2b6a8fc"
+            ],
+            "name": "diagnostic.docx"
+          },
+          {
+            "location": "body",
+            "item": 0,
+            "head": 0,
+            "start": 0,
+            "end": 11,
+            "quote": "Диагностика",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [
+              "125ebb84ac09258a0f66f0524499d71dc1e7ba8d6ecb6fa194ed2b0862228b3b"
+            ],
+            "name": "diagnostic.docx"
+          },
+          {
+            "location": "body",
+            "item": 2,
+            "head": 1,
+            "start": 0,
+            "end": 16,
+            "quote": "Прочие параметры",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [],
+            "name": "diagnostic.docx",
+            "role": "heading"
+          },
+          {
+            "location": "body",
+            "item": 3,
+            "head": 1,
+            "start": 0,
+            "end": 23,
+            "quote": "Масса устройства 99 кг.",
+            "source_id": "5dc53320068540dcbf1992a511b77bd2",
+            "source_revision": "0837803618e4a3616bb13d1d438630f0d04fb7337b2174724affe3c79af18441",
+            "evidence_ids": [
+              "38250275ede1589964c8a8cd829c0d4b9058f5eba20d7c093d8ba72270e4e8ef"
+            ],
+            "name": "diagnostic.docx"
+          }
+        ],
+        "output_blocks": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ]
+      }
+    ],
+    "warnings": [
+      "Поиск выбирает фрагменты, а не гарантирует полный охват исходников. Найденные таблицы и рисунки переносятся целиком с подписями; текст внутри фотографий не распознаётся."
+    ],
+    "error": ""
+  },
+  "status": "FAIL",
+  "problems": [
+    "Unrelated/forbidden text: 99"
+  ],
+  "calls": {
+    "planner": 1,
+    "generator": 1,
+    "reviewer": 1
+  },
+  "peak_generator_calls": 1
+}

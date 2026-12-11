@@ -1,0 +1,14 @@
+first_file PASS []
+reordered_subset PASS []
+catalog_injection PASS []
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights:  38%|###7      | 75/199 [00:00<00:00, 749.44it/s]
+Loading weights: 100%|##########| 199/199 [00:00<00:00, 1549.96it/s]
+focused_retrieval FAIL ['Unrelated/forbidden text: 99']
+objects PASS []
+semantic_rejection PASS []
+http_429 PASS []
+json_repair PASS []
+http_401 PASS []
+SUMMARY {'PASS': 8, 'FAIL': 1, 'ERROR': 0}

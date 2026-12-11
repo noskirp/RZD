@@ -5,56 +5,111 @@ import threading
 import time
 from collections import Counter
 from functools import lru_cache
-from pathlib import Path
 from .word import text as word_text
 
-MODEL = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
-REVISION = 'e8f8c211226b894fcb81acc59f3b34ba3efd5f42'
-MODEL_VERSION = MODEL + '@' + REVISION + ':body-v2'
-MAX_LENGTH = 128
+MODEL = 'Qwen/Qwen3-Embedding-0.6B'
+REVISION = '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3'
+MODEL_VERSION = MODEL + '@' + REVISION + ':quotes-512-v1'
+MAX_LENGTH = 2048
+CHUNK_TOKENS = 512
+OVERLAP = 80
+BATCH_SIZE = 2
 _model = None
 _lock = threading.Lock()
+_encoding_lock = threading.RLock()
+_tokenizer_lock = threading.RLock()
+
+@lru_cache(maxsize=1)
+def tokenizer():
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained(MODEL, revision=REVISION, local_files_only=True, trust_remote_code=False)
 
 def model():
     global _model
     with _lock:
         if _model is None:
             try:
-                from huggingface_hub import hf_hub_download
-                from tokenizers import Tokenizer
-                import onnxruntime as ort
-                files = {name: hf_hub_download(MODEL, name, revision=REVISION, local_files_only=True)
-                         for name in ('tokenizer.json', 'onnx/model.onnx')}
-                tokenizer = Tokenizer.from_file(files['tokenizer.json'])
-                tokenizer.enable_padding(pad_id=tokenizer.token_to_id('<pad>'), pad_token='<pad>')
-                _model = (tokenizer, ort.InferenceSession(files['onnx/model.onnx'], providers=['CPUExecutionProvider']))
-            except Exception:
-                try:
-                    from huggingface_hub import hf_hub_download
-                    from sentence_transformers import SentenceTransformer
-                    weights = hf_hub_download(MODEL, 'model.safetensors', revision=REVISION, local_files_only=True)
-                    _model = ('sentence-transformers', SentenceTransformer(str(Path(weights).parent), local_files_only=True, device='cpu'))
-                except Exception as exc:
-                    raise RuntimeError('Локальная модель не установлена. Следуйте инструкции в README.') from exc
+                import torch
+                from sentence_transformers import SentenceTransformer
+                gpu = torch.cuda.is_available()
+                encoder = SentenceTransformer(MODEL, revision=REVISION, local_files_only=True,
+                    trust_remote_code=False, device='cuda' if gpu else 'cpu',
+                    model_kwargs={'torch_dtype': torch.float16 if gpu else torch.float32,
+                                  'attn_implementation': 'sdpa'})
+                encoder.max_seq_length = MAX_LENGTH
+                if encoder.get_sentence_embedding_dimension()!=1024:
+                    raise RuntimeError('Ожидался 1024-мерный эмбеддинг Qwen.')
+                _model = ('sentence-transformers', encoder)
+            except Exception as exc:
+                raise RuntimeError('Локальная Qwen3-Embedding-0.6B недоступна. Установите модель по README.') from exc
         return _model
 
-def encode_onnx(session, tokenizer, chunks):
+def token_offsets(value):
+    try:
+        with _tokenizer_lock:
+            return tokenizer()(value, add_special_tokens=False, truncation=False,
+                               return_offsets_mapping=True)['offset_mapping']
+    except (OSError, ImportError, RuntimeError):
+        # Keep lexical search usable without installed neural assets.
+        return [(i,i+1) for i in range(len(value))]
+
+def token_windows(value, limit=CHUNK_TOKENS, overlap=OVERLAP):
+    offsets = token_offsets(value)
+    start = 0
+    while start < len(offsets):
+        stop = min(start+limit, len(offsets))
+        if stop < len(offsets):
+            lower = offsets[start+max(1,limit//2)-1][1]
+            endings = list(re.finditer(r'[.!?][»”\")]*\s+|\n', value[lower:offsets[stop-1][1]]))
+            if endings:
+                boundary = lower+endings[-1].end()
+                while stop > start+1 and offsets[stop-1][1] > boundary:
+                    stop -= 1
+        yield offsets[start][0], offsets[stop-1][1]
+        if stop == len(offsets):
+            break
+        start = max(start+1, stop-min(overlap, (stop-start)//2))
+
+def encode(texts, query=False):
+    """Use Qwen's own pooling/prompt; split and pool oversized inputs explicitly."""
     import numpy as np
-    encoded = tokenizer.encode_batch(chunks)
-    fields = {'input_ids': 'ids', 'attention_mask': 'attention_mask', 'token_type_ids': 'type_ids'}
-    feeds = {entry.name: np.asarray([getattr(row, fields[entry.name]) for row in encoded], dtype=np.int64)
-             for entry in session.get_inputs()}
-    tokens = session.run(None, feeds)[0]
-    mask = np.asarray([row.attention_mask for row in encoded], dtype=np.float32)[..., None]
-    pooled = (tokens * mask).sum(axis=1) / mask.sum(axis=1)
-    return pooled / np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12)
+    encoder = model()[1]
+    prompt = encoder.prompts.get('query','') if query else ''
+    budget = MAX_LENGTH-len(token_offsets(prompt))-8
+    if budget < 1:
+        raise RuntimeError('Инструкция поиска превышает окно модели.')
+    pieces, owners = [], []
+    for owner,value in enumerate(texts):
+        parts = [value[a:b] for a,b in token_windows(value, budget, 0)] or ['']
+        pieces.extend(parts)
+        owners.extend([owner]*len(parts))
+    grouped = [[] for _ in texts]
+    with _encoding_lock:
+        for start in range(0,len(pieces),BATCH_SIZE):
+            kwargs = dict(normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False,
+                          batch_size=BATCH_SIZE)
+            if query:
+                kwargs['prompt_name'] = 'query'
+            else:
+                kwargs['prompt'] = ''
+            batch=encoder.encode(pieces[start:start+BATCH_SIZE], **kwargs)
+            for owner,vector in zip(owners[start:start+BATCH_SIZE],batch):
+                grouped[owner].append(vector)
+    outputs=[]
+    for parts in grouped:
+        vector = np.asarray(parts,dtype=np.float32).mean(axis=0)
+        norm = np.linalg.norm(vector)
+        if not np.isfinite(vector).all() or not np.isfinite(norm) or norm <= 0:
+            raise RuntimeError('Модель вернула некорректный эмбеддинг.')
+        outputs.append((vector/norm).tolist())
+    return outputs
 
 def embed_document(doc, progress=None):
     def report(phase, done=0, total=0, eta_seconds=None):
         if progress:
             progress(dict(phase=phase, done=done, total=total, eta_seconds=eta_seconds))
     report('loading')
-    backend = model()
+    model()
     report('preparing')
     chunks, sections = [], []
     for index, heading in enumerate(doc.headers):
@@ -63,11 +118,8 @@ def embed_document(doc, progress=None):
             chunks.append(title)
             sections.append(-index - 1)
         body = '\n'.join(item.value if item.kind == 'text' else ' '.join(word_text(node) for node in item.value) for item in doc.groups[index])
-        tokenizer = backend[1].tokenizer if backend[0] == 'sentence-transformers' else backend[0]
-        encoded = tokenizer.encode(body, add_special_tokens=False)
-        ids = encoded.ids if hasattr(encoded, 'ids') else encoded
-        for start in range(0, len(ids), MAX_LENGTH - 2):
-            chunk = tokenizer.decode(ids[start:start + MAX_LENGTH - 2], skip_special_tokens=True).strip()
+        for start,end in token_windows(body):
+            chunk = body[start:end].strip()
             if chunk:
                 chunks.append(chunk)
                 sections.append(index)
@@ -77,13 +129,14 @@ def embed_document(doc, progress=None):
     vectors = []
     report('encoding', 0, len(chunks))
     started = time.monotonic()
-    for start in range(0, len(chunks), 32):
-        current = chunks[start:start + 32]
-        if backend[0] == 'sentence-transformers':
-            batch = backend[1].encode(current, normalize_embeddings=True, convert_to_numpy=True)
-        else:
-            tokenizer, session = backend
-            batch = encode_onnx(session, tokenizer, current)
+    for start in range(0, len(chunks), BATCH_SIZE):
+        current = chunks[start:start + BATCH_SIZE]
+        batch=[None]*len(current)
+        for query in (True,False):
+            indices=[i for i in range(len(current)) if (sections[start+i]<0)==query]
+            if indices:
+                for i,vector in zip(indices,encode([current[i] for i in indices],query=query)):
+                    batch[i]=vector
         vectors.extend(batch)
         done = len(vectors)
         remaining = (time.monotonic() - started) / done * (len(chunks) - done)

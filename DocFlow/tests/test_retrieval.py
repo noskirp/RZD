@@ -34,7 +34,10 @@ class RetrievalTests(TestCase):
                     result=search(store,'alice',[source['id']],text)
                     self.assertTrue(result['results'])
                     self.assertEqual(result['mode'],'lexical')
-                    self.assertIn(result['results'][0]['quote'],str(doc(SRC).groups))
+                    from docflow.word import text as node_text
+                    for address in result['results'][0]['addresses']:
+                        original=node_text(doc(SRC).body[address['item']])
+                        self.assertEqual(original[address['start']:address['end']],address['quote'])
                     with self.assertRaises(Exception):
                         search(store,'bob',[source['id']],text)
                 self.assertTrue((store.root/'catalog.sqlite3').exists())

@@ -894,7 +894,7 @@ async function refreshJobs() {
   host.replaceChildren();
   $('jobCount').textContent = data.length;
   if (!data.length) {
-    host.append(elem('div', 'emptyjobs', 'После сборки здесь можно скачать DOCX и отчёт о переносе разделов.'));
+    host.append(elem('div', 'emptyjobs', 'После сборки откройте результат в редакторе и скачайте DOCX.'));
     return;
   }
   for (const j of data) {
@@ -922,11 +922,6 @@ async function refreshJobs() {
         } catch(e) { report(e); }
       };
       row.append(edit);
-      for (const [endpoint, label] of [['audit', 'Отчёт JSON'], ['file', 'Скачать DOCX']]) {
-        const a = elem('a', 'action', label);
-        a.href = '/api/jobs/' + j.id + '/' + endpoint;
-        row.append(a);
-      }
     }
     if (!['queued', 'running'].includes(j.status)) row.append(iconBtn('trash', 'Удалить задание', async () => {
       if (confirm('Удалить задание и его результат?')) try {

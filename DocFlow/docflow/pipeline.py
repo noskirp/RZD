@@ -2,7 +2,7 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from threading import Condition
 from .ai import Service, reviewed, ReviewRejected
-from .word import Item, Importer, paragraph, finalize, text as word_text
+from .word import Item, Importer, paragraph, finalize, check_format, text as word_text
 
 RULES = {'direct': 'Прямой перенос', 'shorten': 'Сократить', 'expand': 'Развернуть', 'custom': 'Преобразовать'}
 
@@ -184,6 +184,7 @@ def build(sources,target,links,service,progress=lambda *args:None):
         pool.shutdown(wait=True, cancel_futures=True)
     objects.finish()
     finalize(target)
+    check_format(target)
     for record, nodes in emitted:
         record['output_blocks'] = [str(target.body.index(node)) for node in nodes]
     return (target.bytes(), warnings, audit)

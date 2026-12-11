@@ -40,6 +40,42 @@ def heading(t,style='Heading1'):
     return p
 
 class WordCases(TestCase):
+    def test_build_formats_existing_text_and_imported_captions(self):
+        def unformatted(value):
+            p = paragraph(value)
+            p.remove(p.find(w('pPr')))
+            p.find('w:r/w:rPr/w:rFonts', NS).set(w('ascii'), 'Arial')
+            p.find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
+            return p
+        table = deepcopy(doc(PARAMETERS).groups[0][1].value[-1])
+        original_table = E.tostring(table, method='c14n', exclusive=True)
+        source = remake(SRC, [heading('Источник'), unformatted('Таблица 1 – Параметры'), table])
+        wrapper = E.Element(w('sdt'))
+        E.SubElement(wrapper, w('sdtContent')).append(unformatted('Текст в элементе управления'))
+        target = remake(TEMPLATE, [heading('Раздел'), unformatted('Текст шаблона'), wrapper])
+        result, _, _ = build({'s': source}, target, [link()], Service())
+        output = Word(result)
+        for value in ('Раздел', 'Текст шаблона', 'Текст в элементе управления', 'Таблица 1 – Параметры'):
+            with self.subTest(value=value):
+                p = next(p for p in output.body.iter(w('p')) if text(p) == value)
+                self.assertIsNotNone(p.find('w:pPr/w:jc', NS), 'Отсутствует оформление абзаца')
+                self.assertEqual(p.find('w:pPr/w:jc', NS).get(w('val')), 'both')
+                spacing = p.find('w:pPr/w:spacing', NS)
+                self.assertEqual((spacing.get(w('line')), spacing.get(w('lineRule'))), ('360', 'exact'))
+                self.assertEqual(p.find('w:pPr/w:ind', NS).get(w('firstLine')), '709')
+                for run in p.iter(w('r')):
+                    fonts = run.find('w:rPr/w:rFonts', NS)
+                    self.assertEqual([fonts.get(w(k)) for k in ('ascii','hAnsi','eastAsia','cs')], ['Times New Roman'] * 4)
+                    self.assertEqual(run.find('w:rPr/w:sz', NS).get(w('val')), '28')
+                    self.assertEqual(run.find('w:rPr/w:szCs', NS).get(w('val')), '28')
+        self.assertEqual(E.tostring(next(output.body.iter(w('tbl'))), method='c14n', exclusive=True), original_table)
+
+    def test_build_rejects_nonconforming_format_before_publishing(self):
+        target = remake(TEMPLATE, [heading('Раздел'), paragraph('Текст шаблона')])
+        target.body[1].find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
+        with mock.patch('docflow.pipeline.finalize'), self.assertRaisesRegex(ValueError, 'оформлен'):
+            build({}, target, [], Service())
+
     def test_final_format_applies_to_headings_and_normalizes_dashes(self):
         h = heading('Раздел — проверка')
         rp = h.find('w:r/w:rPr', NS)

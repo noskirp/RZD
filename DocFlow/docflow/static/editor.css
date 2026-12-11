@@ -208,6 +208,7 @@ body.document-mode .mobile-source-toggle { display:inline-flex; min-width:32px; 
 .superdoc-toolbar { flex-shrink:0; background:white; border-bottom:1px solid #d9dce1; position:relative; z-index:5; }
 .superdoc-work { display:flex; flex:1; min-height:0; overflow:hidden; }
 .superdoc-canvas { flex:1; min-width:0; height:100%; overflow:auto; background:#e9edf2; }
+.superdoc-canvas .superdoc { justify-content:safe center; min-width:100%; }
 .superdoc-editor .selection-sources { background:white; color:#222; }
 .superdoc-editor .save-error { color:#b0202b; }
 .superdoc-editor .document-controls strong { color:#b0202b; font-size:14px; }

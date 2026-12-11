@@ -1,0 +1,18 @@
+
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]
+Loading weights:   9%|▊         | 27/310 [00:00<00:01, 249.32it/s]
+Loading weights:  17%|█▋        | 52/310 [00:00<00:01, 230.42it/s]
+Loading weights:  25%|██▍       | 76/310 [00:00<00:01, 209.61it/s]
+Loading weights:  32%|███▏      | 98/310 [00:00<00:01, 167.72it/s]
+Loading weights:  38%|███▊      | 119/310 [00:00<00:01, 179.16it/s]
+Loading weights:  45%|████▌     | 141/310 [00:00<00:00, 176.85it/s]
+Loading weights:  52%|█████▏    | 162/310 [00:00<00:00, 182.59it/s]
+Loading weights:  60%|█████▉    | 185/310 [00:00<00:00, 181.93it/s]
+Loading weights:  67%|██████▋   | 209/310 [00:01<00:00, 186.60it/s]
+Loading weights:  74%|███████▎  | 228/310 [00:01<00:00, 181.17it/s]
+Loading weights:  80%|███████▉  | 247/310 [00:01<00:00, 176.71it/s]
+Loading weights:  86%|████████▋ | 268/310 [00:01<00:00, 185.25it/s]
+Loading weights:  94%|█████████▍| 292/310 [00:01<00:00, 197.57it/s]
+Loading weights: 100%|██████████| 310/310 [00:01<00:00, 194.90it/s]
+C:\Users\zov_v\Desktop\ITMO\RZD\RZD\DocFlow\docflow\embeddings.py:40: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  if encoder.get_sentence_embedding_dimension()!=1024:

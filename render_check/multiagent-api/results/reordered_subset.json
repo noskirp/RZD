@@ -1,0 +1,317 @@
+{
+  "case": "reordered_subset",
+  "request": "Перенеси третий документ полностью, затем первый. Второй не используй.",
+  "expected": {
+    "selected": [
+      2,
+      0
+    ],
+    "required": [
+      "FIRST_ONLY",
+      "THIRD_ONLY"
+    ],
+    "forbidden": [
+      "SECOND_ONLY"
+    ],
+    "objects": null,
+    "error": false,
+    "rejected": false
+  },
+  "plan": {
+    "id": "6c6f38165e874b968c95db4da1978603",
+    "status": "ready",
+    "step": "План готов",
+    "error": "",
+    "job": null,
+    "plan": {
+      "mode": "copy_full",
+      "title": "Перенос третьего и первого документов",
+      "scope": "Перенести всё основное содержимое третьего документа, затем первого без преобразования; второй документ не использовать.",
+      "subject": "",
+      "source_ids": [
+        "ca376bfb0e4a44fcb8b1b315b5355c23",
+        "3141b40c10ee4236bff41f6e6526987b"
+      ],
+      "sections": [
+        {
+          "title": "01_third.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        },
+        {
+          "title": "03_first.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        }
+      ],
+      "request": "Перенеси третий документ полностью, затем первый. Второй не используй.",
+      "snapshots": [
+        {
+          "id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+          "name": "01_third.docx",
+          "draft": null,
+          "revision": "dca010f089ac4b8444cf6ae12984104030747cdbe2a250be170bb7975904f6bf"
+        },
+        {
+          "id": "3141b40c10ee4236bff41f6e6526987b",
+          "name": "03_first.docx",
+          "draft": null,
+          "revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199"
+        }
+      ],
+      "warnings": [
+        "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+      ],
+      "template": {
+        "id": "745f152fe3b74922b1c3850f85f15b73",
+        "name": "Перенос третьего и первого документов.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "01_third.docx",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          },
+          {
+            "id": 1,
+            "text": "03_first.docx",
+            "number": "",
+            "level": 1,
+            "pos": 3,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "completion": {
+    "id": "6c6f38165e874b968c95db4da1978603",
+    "status": "done",
+    "step": "Готово",
+    "error": "",
+    "job": "51e03aac9dff4544aa8cd20eaf392628",
+    "plan": {
+      "mode": "copy_full",
+      "title": "Перенос третьего и первого документов",
+      "scope": "Перенести всё основное содержимое третьего документа, затем первого без преобразования; второй документ не использовать.",
+      "subject": "",
+      "source_ids": [
+        "ca376bfb0e4a44fcb8b1b315b5355c23",
+        "3141b40c10ee4236bff41f6e6526987b"
+      ],
+      "sections": [
+        {
+          "title": "01_third.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        },
+        {
+          "title": "03_first.docx",
+          "goal": "Полный перенос основного содержимого",
+          "questions": [],
+          "queries": [],
+          "missing_data": [],
+          "evidence": []
+        }
+      ],
+      "request": "Перенеси третий документ полностью, затем первый. Второй не используй.",
+      "snapshots": [
+        {
+          "id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+          "name": "01_third.docx",
+          "draft": null,
+          "revision": "dca010f089ac4b8444cf6ae12984104030747cdbe2a250be170bb7975904f6bf"
+        },
+        {
+          "id": "3141b40c10ee4236bff41f6e6526987b",
+          "name": "03_first.docx",
+          "draft": null,
+          "revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199"
+        }
+      ],
+      "warnings": [
+        "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+      ],
+      "template": {
+        "id": "745f152fe3b74922b1c3850f85f15b73",
+        "name": "Перенос третьего и первого документов.docx",
+        "headers": [
+          {
+            "id": 0,
+            "text": "01_third.docx",
+            "number": "",
+            "level": 1,
+            "pos": 1,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          },
+          {
+            "id": 1,
+            "text": "03_first.docx",
+            "number": "",
+            "level": 1,
+            "pos": 3,
+            "tables": 0,
+            "figures": 0,
+            "empty": true
+          }
+        ]
+      }
+    }
+  },
+  "output_text": "Перенос третьего и первого документов01_third.docxИсходникTHIRD_ONLY03_first.docxИсходникFIRST_ONLY",
+  "audit": {
+    "job": "51e03aac9dff4544aa8cd20eaf392628",
+    "status": "done",
+    "fragments": [
+      {
+        "fragment_id": 0,
+        "source_id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+        "source_heading": "01_third.docx",
+        "target_heading": "01_third.docx",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "output_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": -1,
+            "start": 0,
+            "end": 8,
+            "quote": "Исходник",
+            "source_id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+            "source_revision": "dca010f089ac4b8444cf6ae12984104030747cdbe2a250be170bb7975904f6bf",
+            "name": "01_third.docx"
+          }
+        ],
+        "output_blocks": [
+          "2"
+        ]
+      },
+      {
+        "fragment_id": 1,
+        "source_id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+        "source_heading": "01_third.docx",
+        "target_heading": "01_third.docx",
+        "target": 0,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "f5ef201aef0bf55f24f8e497e798215af62db564148d1b190dfe8c959f161d69",
+        "output_sha256": "f5ef201aef0bf55f24f8e497e798215af62db564148d1b190dfe8c959f161d69",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 1,
+            "head": -1,
+            "start": 0,
+            "end": 10,
+            "quote": "THIRD_ONLY",
+            "source_id": "ca376bfb0e4a44fcb8b1b315b5355c23",
+            "source_revision": "dca010f089ac4b8444cf6ae12984104030747cdbe2a250be170bb7975904f6bf",
+            "name": "01_third.docx"
+          }
+        ],
+        "output_blocks": [
+          "3"
+        ]
+      },
+      {
+        "fragment_id": 2,
+        "source_id": "3141b40c10ee4236bff41f6e6526987b",
+        "source_heading": "03_first.docx",
+        "target_heading": "03_first.docx",
+        "target": 1,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "output_sha256": "0b5267f774e0b6b59545257233ae47ac2daf00344c691f2594adf9c2488d0dbd",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 0,
+            "head": -1,
+            "start": 0,
+            "end": 8,
+            "quote": "Исходник",
+            "source_id": "3141b40c10ee4236bff41f6e6526987b",
+            "source_revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199",
+            "name": "03_first.docx"
+          }
+        ],
+        "output_blocks": [
+          "6"
+        ]
+      },
+      {
+        "fragment_id": 3,
+        "source_id": "3141b40c10ee4236bff41f6e6526987b",
+        "source_heading": "03_first.docx",
+        "target_heading": "03_first.docx",
+        "target": 1,
+        "rule": "direct",
+        "status": "direct",
+        "kind": "direct",
+        "source_sha256": "df03ee1b784c436652ad05972de699b0f73965023275a587821ab48f21e2b7bc",
+        "output_sha256": "df03ee1b784c436652ad05972de699b0f73965023275a587821ab48f21e2b7bc",
+        "length_ratio": 1.0,
+        "checks": [],
+        "evidence": [
+          {
+            "location": "body",
+            "item": 1,
+            "head": -1,
+            "start": 0,
+            "end": 10,
+            "quote": "FIRST_ONLY",
+            "source_id": "3141b40c10ee4236bff41f6e6526987b",
+            "source_revision": "41558adf799a961c847e4b635e71781d5a5bbd6092528bf610059d3205096199",
+            "name": "03_first.docx"
+          }
+        ],
+        "output_blocks": [
+          "7"
+        ]
+      }
+    ],
+    "warnings": [
+      "Переносится основное содержимое DOCX через direct. Общая вёрстка и байтовое совпадение исходных файлов не сохраняются."
+    ],
+    "error": ""
+  },
+  "status": "PASS",
+  "problems": [],
+  "calls": {
+    "planner": 1,
+    "generator": 0,
+    "reviewer": 0
+  },
+  "peak_generator_calls": 0
+}

@@ -19,21 +19,19 @@ window.DocumentEditor = (() => {
     const canvas=el('div');canvas.id='superdoc-canvas-'+serial;canvas.className='superdoc-canvas';
     const drawer=el('aside');drawer.className='selection-sources';drawer.hidden=true;
     controls.append(brand,save,download,search,origins,status,history,restore);work.append(canvas,drawer);root.append(controls,toolbar,work);
-    let sd,state,dirty=false,mutation=0,timer,pending,ready=false;
-    const instance={root,options,ready:null,isDirty:()=>dirty,flush,get superdoc(){return sd;}};
+    let sd,state,dirty=false,mutation=0,pending,ready=false;
+    const instance={root,options,ready:null,isDirty:()=>dirty||Boolean(pending),flush,get superdoc(){return sd;}};
     const setStatus=(value,error=false)=>{status.textContent=value;status.classList.toggle('save-error',error);};
     function refreshHistory(){history.replaceChildren();for(const version of state.history){const option=el('option','Версия '+version.revision);option.value=version.revision;history.append(option);}}
     function changed(){
       if(!ready||window.WorkspaceUI?.canEdit===false)return;
-      dirty=true;mutation++;setStatus('Есть изменения…');clearTimeout(timer);
-      timer=setTimeout(()=>flush().catch(()=>{}),1500);
+      dirty=true;mutation++;setStatus('Есть изменения · нажмите «Сохранить»');
     }
     async function flush(){
-      await instance.ready;clearTimeout(timer);
-      if(pending){await pending;if(dirty)return flush();return;}
+      await instance.ready;
+      if(pending){await pending;return;}
       if(!dirty)return;
       pending=(async()=>{
-        while(dirty){
           const version=mutation;setStatus('Сохранение…');
           const blob=await sd.export({exportType:['docx'],triggerDownload:false});
           if(!(blob instanceof Blob))throw Error('Редактор не вернул DOCX');
@@ -41,7 +39,6 @@ window.DocumentEditor = (() => {
           const result=await json('/api/docs/'+doc.id+'/editor/docx?revision='+state.revision,{method:'PUT',body:form});
           state.revision=result.revision;state.history.unshift({revision:result.revision});dirty=version!==mutation;
           refreshHistory();setStatus(dirty?'Есть изменения…':'Сохранено · версия '+state.revision);instance.options.onSaved?.(result);
-        }
       })();
       try{await pending;}catch(error){setStatus(error.message,true);throw error;}finally{pending=null;}
     }
@@ -52,7 +49,8 @@ window.DocumentEditor = (() => {
     };
     restore.onclick=async()=>{
       try{
-        const revision=history.value;await flush();
+        if(instance.isDirty())throw Error('Перед восстановлением нажмите «Сохранить».');
+        const revision=history.value;
         const result=await json('/api/docs/'+doc.id+'/editor/restore/'+revision,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision})});
         const parent=root.parentNode;sd.destroy();root.remove();instances.delete(doc.id);active=null;instance.options.onSaved?.(result);
         if(parent)await api.show(doc,parent,instance.options);
@@ -90,7 +88,7 @@ window.DocumentEditor = (() => {
       if(!selection.trim()){output.append(el('p','Выделите текст в документе.'));return;}
       if(!files.length){output.append(el('p','Добавьте исходники слева.'));return;}
       try{
-        const result=await json('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:files.map(file=>file.id),query:selection.slice(0,5000)})});
+        const result=await json('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:files.map(file=>file.id),query:selection.slice(0,5000),limit:5})});
         output.append(el('p','Найденные совпадения требуют сверки.'));
         if(!result.results.length)output.append(el('p','Совпадения не найдены.'));
         for(const hit of result.results)output.append(el('strong',files.find(file=>file.id===hit.doc_id)?.name||hit.doc_id),el('blockquote',hit.quote));
@@ -102,6 +100,8 @@ window.DocumentEditor = (() => {
       const document=new File([await response.blob()],doc.name||'document.docx',{type:DOCX});
       await new Promise((resolve,reject)=>{
         sd=new SuperDoc({selector:canvas,toolbar:'#'+toolbar.id,document,
+          contained:true,zoom:{mode:'fit-width',fitWidth:{min:10,max:100,padding:32}},
+          modules:{toolbar:{responsiveToContainer:true}},
           documentMode:window.WorkspaceUI?.canEdit===false?'viewing':'editing',
           user:{name:'Редактор DocFlow'},telemetry:{enabled:false},
           onReady:()=>resolve(),onEditorUpdate:changed,
@@ -116,12 +116,13 @@ window.DocumentEditor = (() => {
   }
   const api={
     async show(doc,parent,options={}){
-      if(active&&active.docId!==doc.id)await active.flush();
       let instance=instances.get(doc.id);
       if(!instance){instance=create(doc,options);instance.docId=doc.id;instances.set(doc.id,instance);}
       instance.options=options;active=instance;parent.append(instance.root);await instance.ready;
     },
-    async flush(){for(const instance of instances.values())if(instance.isDirty())await instance.flush();},
+    async flush(){
+      if([...instances.values()].some(instance=>instance.isDirty()))throw Error('Есть несохранённые изменения. Нажмите «Сохранить» в документе перед продолжением.');
+    },
     hide(){},get active(){return active;}
   };
   window.addEventListener('beforeunload',event=>{if([...instances.values()].some(instance=>instance.isDirty())){event.preventDefault();event.returnValue='';}});
