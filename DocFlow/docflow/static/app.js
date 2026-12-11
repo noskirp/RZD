@@ -903,7 +903,9 @@ async function refreshJobs() {
     info.append(elem('div', 'jobname', j.name));
     const secs = Math.max(0, Math.floor((j.finished || Date.now() / 1000) - (j.started || j.created)));
     info.append(elem('div', 'job-meta', new Date(j.created * 1000).toLocaleString('ru-RU') + ' · ' + relCount(j.links) + ' · ' + secs + ' с'));
-    row.append(info, elem('div', 'spacer'), elem('span', 'job-status ' + j.status, statusText[j.status] + (j.queue ? ' №' + j.queue : '')));
+    const partial = j.status === 'done' && j.rejected > 0;
+    const state = partial ? 'Готово с отклонениями · без изменений: ' + j.rejected : statusText[j.status] + (j.queue ? ' №' + j.queue : '');
+    row.append(info, elem('div', 'spacer'), elem('span', 'job-status ' + j.status + (partial ? ' warn' : ''), state));
     if (j.status === 'running' || j.status === 'queued') {
       const p = elem('progress');
       p.max = j.total || 1;

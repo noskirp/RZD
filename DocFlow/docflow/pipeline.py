@@ -154,10 +154,15 @@ def build(sources,target,links,service,progress=lambda *args:None):
                     try: result=original if rule=='direct' else next_result()
                     except ValueError as exc: raise ValueError(title+' · '+str(exc)) from exc
                     rejected = isinstance(result, ReviewRejected)
+                    result_error = result if rejected else None
+                    notes = list(getattr(result, 'notes', ()))
                     if rejected:
-                        warnings.append(title + ' · ' + str(result))
+                        warnings.append(title + ' · Оставлен исходный текст: ' + str(result))
                         candidate = result.candidate
                         result = original
+                    else:
+                        result = str(result)
+                        warnings.extend(title + ' · ' + note for note in notes)
                     ratio = len(result) / max(1, len(original))
                     if (rule=='shorten' and not .35<=ratio<=.7) or (rule=='expand' and not 1.5<=ratio<=2):
                         warnings.append(f'{title}: отношение длин {ratio:.2f}, вне целевого диапазона.')
@@ -169,6 +174,10 @@ def build(sources,target,links,service,progress=lambda *args:None):
                                   evidence=evidence_for(link['source'], h, original, src.groups[h], cursors))
                     if rejected:
                         record['candidate'] = candidate
+                        record['reason'] = str(result_error)
+                    if notes:
+                        record['notes'] = notes
+                        record['checks'].append('review_notes')
                     audit.append(record)
                     fragment_index += 1
                     done += 1

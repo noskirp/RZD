@@ -484,7 +484,10 @@ def run_work(store, owner, ident, job, plan, svc):
                     source = copy(originals[original['source_id']])
                     source.headers = [dict(id=0, text=section['title'])]
                     context = source_context(originals[original['source_id']], original) if rule != 'direct' else []
-                    references = context+[original]
+                    # Table headers stay in the text: a bare cell value means nothing without them.
+                    # The source heading goes only to reference_context, or it is printed twice
+                    # when the heading itself was also selected and copied.
+                    references = [c for c in context if c['role'] != 'heading']+[original]
                     source.groups = [[Item('text', cited['quote']) for cited in references]]
                     sources[fragment_key], origins[fragment_key] = source, references
                     reference_context[fragment_key] = [dict(source_id=original['source_id'], source_revision=original['source_revision'],

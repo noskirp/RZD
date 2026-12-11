@@ -57,10 +57,13 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(any('20 минут' in warning for warning in failed['warnings']))
             self.assertEqual(c.get(f'/api/jobs/{bad}/file').status_code, 200)
             self.assertTrue((Path(tmp) / (bad + '.out')).exists())
+            self.assertEqual(failed['rejected'], 1)
             for p in Path(tmp).iterdir():
                 if p.is_file():
                     self.assertNotIn(secret.encode(), p.read_bytes())
-            self.assertEqual(len(requests), 3)
+            # A free-form rule may change literals, so the reviewer judges the added time limit.
+            self.assertEqual(len(requests), 4)
+            self.assertIn('добавлено: 20', json.loads(requests[3][1]['messages'][1]['content'])['local_check'][0])
     def test_queue_survives_browser_disconnect(self):
         entered = Event()
         release = Event()

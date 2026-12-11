@@ -433,11 +433,13 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
     def jobs(req:Request):
         st = app.state.store
         with st.db() as db:
-            rows=db.execute('SELECT id,created,started,finished,status,step,done,total,links,name,warnings,error FROM jobs WHERE owner=? ORDER BY created DESC',(identity(req),)).fetchall()
+            rows=db.execute('SELECT id,created,started,finished,status,step,done,total,links,name,warnings,error,audit FROM jobs WHERE owner=? ORDER BY created DESC',(identity(req),)).fetchall()
             result = []
             for row in rows:
                 j = dict(row)
                 j['warnings'] = json.loads(j['warnings'])
+                # Rejected rewrites keep the source text: the job is done, but not as requested.
+                j['rejected'] = sum(1 for record in json.loads(j.pop('audit') or '[]') if record.get('status') == 'rejected')
                 j['queue'] = db.execute("SELECT COUNT(*) FROM jobs WHERE status='queued' AND created<=?", (j['created'],)).fetchone()[0] if j['status'] == 'queued' else 0
                 result.append(j)
             return result

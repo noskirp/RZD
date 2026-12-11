@@ -56,6 +56,40 @@ class OrchestrationRuns(TestCase):
                 self.assertEqual(record['evidence'][0]['source_id'], ident)
                 self.assertEqual(record['evidence'][0]['quote'], text(source.body[record['evidence'][0]['item']]))
 
+    def test_rewritten_fragment_does_not_repeat_its_source_heading(self):
+        source = remake(SRC, [heading('Резервное копирование'), paragraph('Копирование выполняется в 23:00.')])
+        generated, contexts = [], []
+        def chat(svc, system, content):
+            value = json.loads(content)
+            if 'documents' in value:
+                return json.dumps(dict(mode='compose', title='Памятка', sections=[
+                    dict(title='Копирование', queries=['Резервное копирование'])]))
+            if 'fragment' in value:
+                rewrite = '23:00' in value['fragment']['quote']
+                return json.dumps(dict(rule='custom' if rewrite else 'direct',
+                    instruction='Укажи время 22:00' if rewrite else ''))
+            if 'candidate' in value:
+                return '{"ok":true,"issues":[]}'
+            generated.append(value['source'])
+            contexts.extend(value.get('reference_context', []))
+            return value['source'].replace('23:00', '22:00')
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'backup.docx', source)
+            cfg = {'base':'http://localhost/v1', 'model':'mock'}
+            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Памятка: время копирования 22:00', 'service':cfg})
+            path = '/api/orchestrations/' + result.json()['id']
+            ready = self.wait(c, path, ('ready','error'))
+            self.assertEqual(ready['status'], 'ready', ready)
+            self.assertEqual([e['rule'] for e in ready['plan']['sections'][0]['evidence']], ['direct','custom'])
+            job = c.post(path+'/run', json={'service':cfg}).json()['id']
+            finished = self.wait(c, path, ('done','error'))
+            self.assertEqual(finished['status'], 'done', finished)
+            self.assertEqual(generated, ['Копирование выполняется в 23:00.'])
+            self.assertTrue(any(ref.get('heading') == 'Резервное копирование' for ref in contexts))
+            paragraphs = [text(p) for p in Word(c.get('/api/jobs/'+job+'/file').content).body.iter(w('p'))]
+            self.assertEqual(paragraphs.count('Резервное копирование'), 1, paragraphs)
+            self.assertIn('Копирование выполняется в 22:00.', paragraphs)
+
     def test_full_copy_uppercase_keeps_all_selected_text_and_tables_without_llm(self):
         table=E.Element(w('tbl'))
         E.SubElement(E.SubElement(table,w('tr')),w('tc')).append(paragraph('Значение 12 Вт'))
