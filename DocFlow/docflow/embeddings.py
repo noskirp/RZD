@@ -9,7 +9,7 @@ from .word import text as word_text
 
 MODEL = 'Qwen/Qwen3-Embedding-0.6B'
 REVISION = '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3'
-MODEL_VERSION = MODEL + '@' + REVISION + ':quotes-512-v1'
+MODEL_VERSION = MODEL + '@' + REVISION + ':quotes-512-v2'
 MAX_LENGTH = 2048
 CHUNK_TOKENS = 512
 OVERLAP = 80
@@ -50,8 +50,9 @@ def token_offsets(value):
             return tokenizer()(value, add_special_tokens=False, truncation=False,
                                return_offsets_mapping=True)['offset_mapping']
     except (OSError, ImportError, RuntimeError):
-        # Keep lexical search usable without installed neural assets.
-        return [(i,i+1) for i in range(len(value))]
+        # Keep lexical search usable without installed neural assets. Words and signs stand in for
+        # tokens, so a window never starts or ends inside a word.
+        return [m.span() for m in re.finditer(r'\w+|[^\w\s]', value)]
 
 def token_windows(value, limit=CHUNK_TOKENS, overlap=OVERLAP):
     offsets = token_offsets(value)
