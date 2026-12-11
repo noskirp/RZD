@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "documents": 3,
+  "cases": 14,
+  "sha256": {
+    "control\\expected_answers.json": "bd2bf1ab3a050624cbca073978c8a6bc85417a58cd7822a3cc3a0a16865379dd",
+    "control\\Вопросы_и_ответы.txt": "5cdda5d03288b936e2c94896c8f350d1e1c2b5a124ba8524c672f1e20a69ec3e",
+    "inputs\\01_A_Паспорт_СК-240_ред1.docx": "7b8180dbf67cd89cd8382cb69a56c5c584827cb279d957c2ec9183a5fe1428a2",
+    "inputs\\02_B_Архив_СК-240_ред0.docx": "d4ba0b112c57009257baadb7d9ec2a5e1d04afbe7b952b6cafcd47876477e80f",
+    "inputs\\03_C_Паспорт_СК-240_Pro_ред1.docx": "544607edd3ccff73e6921b8f679588ec78ac105c6d2364d717d4b0c5f9f83bff",
+    "Проверка.txt": "0b7ebaa3e3bf3960842d3e42b5bf6c5b3351cdfb3a5fbf45c62a0f1f1ab58fe0"
+  }
+}

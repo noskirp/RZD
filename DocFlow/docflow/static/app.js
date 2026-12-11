@@ -6,7 +6,7 @@ let openingJob = null;
 function setMappingView(value){
   mappingMode=value;document.body.classList.toggle('document-mode',!value);
   const mode=$('mappingMode');
-  if(mode){mode.textContent=value?'Вернуться к документу':'Связи разделов';mode.setAttribute('aria-pressed',String(value));}
+  if(mode){mode.textContent=value?'К документу':'Связи';mode.setAttribute('aria-label',value?'Вернуться к документу':'Связи разделов');mode.setAttribute('aria-pressed',String(value));}
 }
 const elem = (tag, cls, txt) => {
   const n = document.createElement(tag);
@@ -281,6 +281,7 @@ function makeCard(d, index, isSource) {
       count = links.filter(l => l.source === d.id && l.head === h.id).length;
       sourceRows.set(sid(d.id, h.id), row);
       if (selected?.source === d.id && selected?.head === h.id) row.classList.add('selected');
+      row.setAttribute('aria-label', h.text + (count ? ', связей: ' + count : ', нет связей'));
       row.draggable = true;
       row.ondragstart = e => {
         drag = {
@@ -310,7 +311,7 @@ function makeCard(d, index, isSource) {
             const close=elem('button','','Закрыть');close.onclick=()=>panel.remove();
             panel.append(close,elem('h3','',h.text),elem('p','',preview.text));
             if(preview.truncated)panel.append(elem('small','','Показано начало раздела.'));
-            left.prepend(panel);
+            row.insertAdjacentElement('afterend', panel);
           }).catch(report);
           return;
         }
@@ -363,6 +364,7 @@ function makeCard(d, index, isSource) {
       };
     }
     if (count) pin.classList.add('used');
+    if (isSource && count) row.append(elem('span', 'connection-label', 'Связан'));
     if (h.number) row.append(elem('span', 'hnum', h.number));
     row.append(elem('span', 'htxt', h.text));
     if (isSource) {
@@ -431,7 +433,10 @@ function render() {
   $('sourceCount').textContent = sources.length;
   $('overview').textContent = relCount(links.length);
   $('clearLinks').disabled = !links.length;
-  $('run').disabled = busy || !sources.length || !target || !links.length || Boolean(pending);
+  $('run').disabled = busy;
+  const buildReady = Boolean(sources.length && target && links.length && !pending && !busy);
+  $('buildDocument').disabled = !buildReady;
+  $('buildHint').textContent = busy ? 'Идёт сборка…' : pending ? 'Добавьте документы из схемы.' : !sources.length ? 'Добавьте исходные документы.' : !target ? 'Создайте или загрузите итоговый документ.' : !links.length ? 'Создайте план или свяжите разделы.' : 'Документ готов к сборке.';
   $('export').disabled = !target || !links.length;
   $('emptyMap').hidden = Boolean(links.length);
   const activeLinks = new Set(links.map(l => matchKey(l.source, l.head, l.target)));
@@ -848,7 +853,7 @@ $('settingsForm').onsubmit = e => {
   setConnection();
   $('configDlg').close();
 };
-$('run').onclick = async () => {
+async function generateDocument() {
   try { await window.DocumentEditor?.flush(); } catch(e) { report(e); return; }
   busy = true;
   render();
@@ -868,7 +873,7 @@ $('run').onclick = async () => {
     busy = false;
     render();
   }
-};
+}
 const statusText = {
   queued: 'В очереди',
   running: 'В работе',
@@ -883,7 +888,7 @@ async function refreshJobs() {
     openingJob=null;
     target=await api('jobs/'+ready.id+'/edit',{method:'POST'});
     setMappingView(false);
-    $('resultsPanel').open=false;
+    $('resultsPanel').open=true;
     stateChanged();
   }
   host.replaceChildren();
@@ -1202,6 +1207,7 @@ async function createDocument() {
 }
 function planningTools() {
   const tools = document.querySelector('.tools');
+  $('buildDocument').onclick = generateDocument;
   const builtin = elem('button', '', 'Шаблон РЭ');
   builtin.onclick = async () => {
     try {
@@ -1212,38 +1218,14 @@ function planningTools() {
       notice(target.profile.warning);
     } catch(e) { report(e); }
   };
-  const planButton = elem('button', '', 'Создать план');
-  planButton.onclick = () => {
-    if (!sources.length) { notice('Добавьте исходники.', true); return; }
-    const dialog = elem('dialog');
-    const title = elem('h2', '', 'План итогового документа');
-    const label = elem('label', '', 'Что подготовить');
-    const input = elem('textarea');
-    input.rows = 5;
-    label.append(input);
-    const status = elem('p');
-    status.setAttribute('role','status');
-    const run = elem('button', 'primary', 'Создать шаблон и связи');
-    run.onclick = async () => {
-      run.disabled = true;
-      status.textContent = 'Планирование…';
-      try {
-        const result = await post('plans', {sources:sources.map(d=>d.id),request:input.value,service:settings});
-        target = result.template;
-        setMappingView(false);
-        links = result.links;
-        stateChanged();
-        dialog.close(); dialog.remove();
-        notice('План создан. Проверьте связи и охват исходников до запуска генерации.');
-      } catch(e) { status.textContent=e.message; }
-      finally { run.disabled=false; }
-    };
-    const close = elem('button','','Закрыть');
-    close.onclick=()=>{dialog.close();dialog.remove();};
-    dialog.append(title,label,elem('p','fine','Пустое поле создаёт структуру по заголовкам исходников без API. План по запросу пока выбирает целые разделы. Узкий отбор конкретного товара требует ручной сверки.'),status,run,close);
-    document.body.append(dialog);dialog.showModal();
-  };
-  const mode = elem('button','','Связи разделов');
+  $('run').onclick = () => window.DocumentOrchestrator.open({
+    getSources:()=>sources, getService:()=>settings,
+    flush:()=>window.DocumentEditor?.flush(),
+    onTemplate:doc=>{target=doc;links=[];setMappingView(false);stateChanged();},
+    onStarted:async id=>{openingJob=id;await refreshJobs();$('resultsPanel').open=openingJob!==null;}
+  });
+  const mode = elem('button','','Связи');
+  mode.title='Связи разделов';mode.setAttribute('aria-label','Связи разделов');
   mode.id='mappingMode';mode.setAttribute('aria-pressed','false');
   mode.onclick=async()=>{
     try {
@@ -1253,7 +1235,25 @@ function planningTools() {
     } catch(e) { report(e); }
   };
   const create=elem('button','','Новый документ');create.onclick=()=>createDocument();
-  tools.append(create,builtin,planButton,mode);
+  const menu = document.querySelector('.document-menu-items');
+  menu.prepend(create, builtin);
+  menu.addEventListener('click', event => { if (event.target.closest('button')) menu.parentElement.open = false; });
+  tools.append(mode);
+  const sourceToggle = document.querySelector('.mobile-source-toggle');
+  const narrow = matchMedia('(max-width:650px)');
+  const updateSourceToggle = () => {
+    const open = narrow.matches ? document.body.classList.contains('sources-open') : !document.body.classList.contains('sources-collapsed');
+    sourceToggle.setAttribute('aria-expanded', String(open));
+    sourceToggle.setAttribute('aria-label', open ? 'Скрыть источники документов' : 'Показать источники документов');
+    sourceToggle.title = open ? 'Скрыть источники' : 'Показать источники';
+    sourceToggle.textContent = open ? '‹' : '›';
+  };
+  sourceToggle.onclick = () => {
+    document.body.classList.toggle(narrow.matches ? 'sources-open' : 'sources-collapsed');
+    updateSourceToggle();
+  };
+  narrow.addEventListener('change', updateSourceToggle);
+  updateSourceToggle();
 }
 planningTools();
 init().catch(report);

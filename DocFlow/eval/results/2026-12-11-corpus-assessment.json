@@ -1,0 +1,347 @@
+{
+  "scope": "design assessment only; production code/data untouched",
+  "model_replacement": "not benchmarked",
+  "safety": {
+    "cross_owner_and_mixed_document_requests": "denied with 404",
+    "changing_arrows_does_not_change_retrieval": true,
+    "new_version_active_old_evidence_retained": true,
+    "incompatible_dimensions_not_mixed": true,
+    "encoder_input_parameters": [
+      "texts"
+    ]
+  },
+  "performance": {
+    "dimension": 384,
+    "vectors": 1000000,
+    "vector_payload_bytes": 1536000000,
+    "data": "synthetic normalized float32; warm file/page cache; one BLAS thread",
+    "similarity": "exact inner product on normalized vectors",
+    "scales": [
+      {
+        "vectors": 1000,
+        "median_ms": 0.046,
+        "p95_ms": 0.882,
+        "samples_ms": [
+          2.513,
+          0.183,
+          0.098,
+          0.05,
+          0.047,
+          0.046,
+          0.047,
+          0.044,
+          0.044,
+          0.043,
+          0.043,
+          0.043,
+          0.043,
+          0.047,
+          0.043
+        ]
+      },
+      {
+        "vectors": 10000,
+        "median_ms": 0.86,
+        "p95_ms": 1.095,
+        "samples_ms": [
+          1.271,
+          0.993,
+          1.02,
+          0.821,
+          0.86,
+          0.813,
+          0.786,
+          0.948,
+          0.847,
+          0.868,
+          0.88,
+          0.86,
+          0.858,
+          0.91,
+          0.816
+        ]
+      },
+      {
+        "vectors": 100000,
+        "median_ms": 9.119,
+        "p95_ms": 11.151,
+        "samples_ms": [
+          8.621,
+          9.25,
+          9.503,
+          9.016,
+          9.046,
+          11.912,
+          10.825,
+          10.263,
+          9.073,
+          8.958,
+          9.119,
+          8.622,
+          9.11,
+          10.594,
+          9.973
+        ]
+      },
+      {
+        "vectors": 1000000,
+        "median_ms": 96.866,
+        "p95_ms": 138.704,
+        "samples_ms": [
+          96.866,
+          96.397,
+          103.023,
+          88.19,
+          124.329,
+          120.61,
+          139.24,
+          138.474,
+          114.183,
+          111.883,
+          95.711,
+          88.702,
+          90.835,
+          88.983,
+          88.858
+        ]
+      }
+    ],
+    "formats": [
+      {
+        "vectors": 1000,
+        "json_sqlite_python": {
+          "median_ms": 141.03,
+          "p95_ms": 145.486,
+          "samples_ms": [
+            136.094,
+            145.981,
+            141.03
+          ]
+        },
+        "binary_sqlite_numpy": {
+          "median_ms": 11.273,
+          "p95_ms": 15.239,
+          "samples_ms": [
+            10.805,
+            15.808,
+            11.273,
+            12.96,
+            10.035
+          ]
+        },
+        "identical_top8": true,
+        "json_vector_bytes": 8423447,
+        "binary_vector_bytes": 1536000
+      },
+      {
+        "vectors": 10000,
+        "json_sqlite_python": {
+          "median_ms": 1511.196,
+          "p95_ms": 1571.9,
+          "samples_ms": [
+            1511.196,
+            1578.645,
+            1496.208
+          ]
+        },
+        "binary_sqlite_numpy": {
+          "median_ms": 119.131,
+          "p95_ms": 126.593,
+          "samples_ms": [
+            119.131,
+            125.335,
+            126.908,
+            107.798,
+            113.339
+          ]
+        },
+        "identical_top8": true,
+        "json_vector_bytes": 84231213,
+        "binary_vector_bytes": 15360000
+      }
+    ]
+  },
+  "quality": {
+    "cases": 12,
+    "legacy_top1": 11,
+    "corpus_top1": 9,
+    "corpus_recall3": 11,
+    "hierarchical_top1": 9,
+    "hierarchical_recall3": 11,
+    "independent_parent_top1": 11,
+    "independent_parent_recall3": 12,
+    "chunks": 295,
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "details": [
+      {
+        "query": "Резервное копирование и восстановление",
+        "expected": [
+          "1",
+          "Сохранность данных"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Управление доступом пользователей",
+        "expected": [
+          "1",
+          "Кто может войти"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Контроль качества документов",
+        "expected": [
+          "1",
+          "Проверка перед выпуском"
+        ],
+        "legacy_top1": false,
+        "corpus_top1": false,
+        "corpus_recall3": true,
+        "hierarchical_top1": false,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": false,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Обработка обращений и инцидентов",
+        "expected": [
+          "1",
+          "Когда что-то пошло не так"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": false,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Хранение и сроки удаления документов",
+        "expected": [
+          "2",
+          "Жизненный цикл файлов"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Мониторинг производительности",
+        "expected": [
+          "2",
+          "Нагрузка системы"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": false,
+        "corpus_recall3": false,
+        "hierarchical_top1": false,
+        "hierarchical_recall3": false,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Обучение сотрудников",
+        "expected": [
+          "2",
+          "Подготовка команды"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Изменение и согласование регламентов",
+        "expected": [
+          "2",
+          "Работа с версиями"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Передача документов между подразделениями",
+        "expected": [
+          "3",
+          "Маршрут материалов"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Инвентаризация оборудования",
+        "expected": [
+          "3",
+          "Учет техники"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": false,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Планирование помещений",
+        "expected": [
+          "3",
+          "Организация пространства"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      },
+      {
+        "query": "Расходные материалы",
+        "expected": [
+          "3",
+          "Складские остатки"
+        ],
+        "legacy_top1": true,
+        "corpus_top1": true,
+        "corpus_recall3": true,
+        "hierarchical_top1": true,
+        "hierarchical_recall3": true,
+        "independent_parent_top1": true,
+        "independent_parent_recall3": true
+      }
+    ],
+    "limitation": "Small synthetic fixture set; corpus and legacy use the same local encoder; no proof for arbitrary production documents."
+  }
+}

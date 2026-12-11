@@ -1,0 +1,242 @@
+[
+  {
+    "case": "standard",
+    "evidence": [
+      {
+        "item": 2,
+        "quote": "Скорость",
+        "source": "5405cf751e624acc9c030042b5cd19d1"
+      },
+      {
+        "item": 1,
+        "quote": "Таблица 1 – Скорость",
+        "source": "5405cf751e624acc9c030042b5cd19d1"
+      },
+      {
+        "item": 4,
+        "quote": "Рисунок 1 – Скорость",
+        "source": "5405cf751e624acc9c030042b5cd19d1"
+      },
+      {
+        "item": 2,
+        "quote": "20",
+        "source": "5405cf751e624acc9c030042b5cd19d1"
+      }
+    ],
+    "tables": 1,
+    "photos": 1,
+    "text": "AuditResultОборудованиеПараметрСкоростьОборудованиеЗначениеСкорость20Таблица 1 – СкоростьПараметрЗначениеСкорость20Рисунок 1 – Скорость",
+    "status": "PASS",
+    "problems": []
+  },
+  {
+    "case": "photo_short_caption",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "Фото 1 – Оборудование",
+        "source": "925c5374efd04d5e9c73d843eb5cab56"
+      }
+    ],
+    "tables": 0,
+    "photos": 0,
+    "text": "AuditResultФото 1 – Оборудование",
+    "status": "FAIL",
+    "problems": [
+      "photos: expected 1, got 0"
+    ]
+  },
+  {
+    "case": "table_caption_blank",
+    "evidence": [
+      {
+        "item": 0,
+        "quote": "Таблица 1 – Характеристики",
+        "source": "cfc0d3b341564a44b107d4861e41343b"
+      }
+    ],
+    "tables": 0,
+    "photos": 0,
+    "text": "AuditResultТаблица 1 – Характеристики",
+    "status": "FAIL",
+    "problems": [
+      "tables: expected 1, got 0"
+    ]
+  },
+  {
+    "case": "photo_mixed_paragraph",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "983980f8aff7410e83302e93d9c75c86"
+      }
+    ],
+    "tables": 0,
+    "photos": 0,
+    "text": "AuditResultРисунок 1 – Оборудование",
+    "status": "FAIL",
+    "problems": [
+      "photos: expected 1, got 0"
+    ]
+  },
+  {
+    "case": "photo_under_selected_heading",
+    "evidence": [
+      {
+        "item": 0,
+        "quote": "Оборудование",
+        "source": "8be09a38c91942c092a3a26052df03d5"
+      }
+    ],
+    "tables": 0,
+    "photos": 0,
+    "text": "AuditResultОборудование",
+    "status": "FAIL",
+    "problems": [
+      "photos: expected 1, got 0"
+    ]
+  },
+  {
+    "case": "subject_table_leak",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "М-120",
+        "source": "b42d5ce017834c219945f7ecf7ce0533"
+      },
+      {
+        "item": 1,
+        "quote": "20",
+        "source": "b42d5ce017834c219945f7ecf7ce0533"
+      }
+    ],
+    "tables": 1,
+    "photos": 0,
+    "text": "AuditResultМодельМ-120СкоростьМ-12020Таблица 1 – ПараметрыМодельСкоростьМ-12020М-99999",
+    "status": "FAIL",
+    "problems": [
+      "Unrequested content included: М-999"
+    ]
+  },
+  {
+    "case": "source_order",
+    "evidence": [
+      {
+        "item": 0,
+        "quote": "Оборудование Начало",
+        "source": "6963812e364a4d97902e9cea8ce25b2e"
+      },
+      {
+        "item": 3,
+        "quote": "Оборудование Конец",
+        "source": "6963812e364a4d97902e9cea8ce25b2e"
+      },
+      {
+        "item": 2,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "6963812e364a4d97902e9cea8ce25b2e"
+      }
+    ],
+    "tables": 0,
+    "photos": 1,
+    "text": "AuditResultОборудование НачалоОборудование КонецРисунок 1 – Оборудование",
+    "status": "FAIL",
+    "problems": [
+      "Source object order changed"
+    ]
+  },
+  {
+    "case": "photo_content_control",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "979160473d314da3981b4868193ad850"
+      }
+    ],
+    "tables": 0,
+    "photos": 0,
+    "text": "AuditResultРисунок 1 – Оборудование",
+    "status": "FAIL",
+    "problems": [
+      "photos: expected 1, got 0"
+    ]
+  },
+  {
+    "case": "caption_only_table",
+    "evidence": [
+      {
+        "item": 0,
+        "quote": "Таблица 1 – Характеристики",
+        "source": "d5f340b09a2646fab95f5c4869904e27"
+      }
+    ],
+    "tables": 1,
+    "photos": 0,
+    "text": "AuditResultТаблица 1 – ХарактеристикиПараметрЗначениеСкорость20",
+    "status": "PASS",
+    "problems": []
+  },
+  {
+    "case": "photo_inside_table",
+    "evidence": [
+      {
+        "item": 0,
+        "quote": "Таблица 1 – Оборудование",
+        "source": "f15c2578080648c0ad6df8d650de0cae"
+      }
+    ],
+    "tables": 1,
+    "photos": 1,
+    "text": "AuditResultТаблица 1 – ОборудованиеОписание",
+    "status": "PASS",
+    "problems": []
+  },
+  {
+    "case": "two_sources_same_rid",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "08b00520bb6a4361969dc92c2513008d"
+      },
+      {
+        "item": 1,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "4289c3371ce84773940f3ea16425d86e"
+      }
+    ],
+    "tables": 0,
+    "photos": 2,
+    "text": "AuditResultРисунок 1 – ОборудованиеРисунок 1 – Оборудование",
+    "status": "PASS",
+    "problems": []
+  },
+  {
+    "case": "repeated_objects_full_copy",
+    "evidence": [],
+    "tables": 0,
+    "photos": 2,
+    "text": "Объединённый документsource-0.docxРисунок 1 – Оборудованиеsource-1.docxРисунок 1 – Оборудование",
+    "status": "PASS",
+    "problems": []
+  },
+  {
+    "case": "explicit_no_figures",
+    "evidence": [
+      {
+        "item": 1,
+        "quote": "Рисунок 1 – Оборудование",
+        "source": "958bcd451203490586b8e880e4d44c18"
+      }
+    ],
+    "tables": 0,
+    "photos": 1,
+    "text": "AuditResultРисунок 1 – Оборудование",
+    "status": "FAIL",
+    "problems": [
+      "photos: expected 0, got 1"
+    ]
+  }
+]

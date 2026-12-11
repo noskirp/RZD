@@ -29,6 +29,9 @@ window.WorkspaceUI = (() => {
     let user;
     try {user=await api('auth/me');} catch(e) {user=null;}
     if (!user) {
+      const yandex=node('a','Войти через Яндекс ID');
+      yandex.href='/api/auth/yandex';
+      dialog.append(yandex);
       const login=input('Логин'), password=input('Пароль','password');
       password.autocomplete='current-password';
       for (const [label,path] of [['Войти','login'],['Создать учётную запись','register']])

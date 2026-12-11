@@ -44,6 +44,7 @@ if __name__=='__main__':
         page.wait_for_function("(count)=>JSON.parse(localStorage.getItem('docflow.workspace')).links.length===count+1",arg=previous_count)
         page.get_by_role('button',name='Вернуться к документу',exact=True).click()
         paper.wait_for()
+        page.locator('.document-menu summary').click()
         page.get_by_role('button',name='Новый документ',exact=True).click()
         page.wait_for_function("document.querySelector('.document-paper')?.textContent==='Новый документ'")
         paper.click()

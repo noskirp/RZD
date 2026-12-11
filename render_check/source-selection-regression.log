@@ -1,0 +1,110 @@
+test_project_reader_cannot_upload_a_revision (test_docx_editor.DocxEditorTests.test_project_reader_cannot_upload_a_revision) ... ok
+test_roundtrip_conflict_history_and_objects (test_docx_editor.DocxEditorTests.test_roundtrip_conflict_history_and_objects) ... ok
+test_upload_and_asset_are_the_default_ui (test_docx_editor.DocxEditorTests.test_upload_and_asset_are_the_default_ui) ... ok
+test_different_blocks_can_save_from_same_base_revision (test_editor.EditorTests.test_different_blocks_can_save_from_same_base_revision) ... 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights:  45%|####4     | 89/199 [00:00<00:00, 886.23it/s]
+Loading weights: 100%|##########| 199/199 [00:00<00:00, 1907.96it/s]
+ok
+test_edit_export_and_conflict_preserves_objects (test_editor.EditorTests.test_edit_export_and_conflict_preserves_objects) ... ok
+test_generated_fragment_opens_immutable_original_quote (test_editor.EditorTests.test_generated_fragment_opens_immutable_original_quote) ... ok
+test_heading_insertion_and_restore_remap_project_links (test_editor_content.DocumentContentTests.test_heading_insertion_and_restore_remap_project_links) ... ok
+test_merge_and_insert_across_paragraphs_preserves_xml_and_stable_ids (test_editor_content.DocumentContentTests.test_merge_and_insert_across_paragraphs_preserves_xml_and_stable_ids) ... ok
+test_protected_objects_cannot_be_deleted_or_duplicated (test_editor_content.DocumentContentTests.test_protected_objects_cannot_be_deleted_or_duplicated) ... ok
+test_api_exposes_live_progress_and_clears_eta_when_done (test_embeddings.EmbeddingTests.test_api_exposes_live_progress_and_clears_eta_when_done) ... ok
+test_embed_document_accepts_cached_sentence_transformer (test_embeddings.EmbeddingTests.test_embed_document_accepts_cached_sentence_transformer) ... ok
+test_embed_document_separates_header_and_body (test_embeddings.EmbeddingTests.test_embed_document_separates_header_and_body) ... ok
+test_empty_template_holder_is_embedded_by_name (test_embeddings.EmbeddingTests.test_empty_template_holder_is_embedded_by_name) ... ok
+test_hybrid_uses_full_body_and_consistent_scores (test_embeddings.EmbeddingTests.test_hybrid_uses_full_body_and_consistent_scores) ... ok
+test_index_suggest_retry_isolation_and_cleanup (test_embeddings.EmbeddingTests.test_index_suggest_retry_isolation_and_cleanup) ... ok
+test_local_model_end_to_end (test_embeddings.EmbeddingTests.test_local_model_end_to_end) ... skipped 'Requires the locally installed model'
+test_onnx_pooling_ignores_padding_and_normalizes (test_embeddings.EmbeddingTests.test_onnx_pooling_ignores_padding_and_normalizes) ... ok
+test_progress_reports_batches_and_measured_eta (test_embeddings.EmbeddingTests.test_progress_reports_batches_and_measured_eta) ... ok
+test_rank_deduplicates_chunks_and_uses_best_similarity (test_embeddings.EmbeddingTests.test_rank_deduplicates_chunks_and_uses_best_similarity) ... ok
+test_rank_sources_returns_top_targets_per_source_section (test_embeddings.EmbeddingTests.test_rank_sources_returns_top_targets_per_source_section) ... ok
+test_russian_word_forms_stopwords_and_identifiers (test_embeddings.EmbeddingTests.test_russian_word_forms_stopwords_and_identifiers) ... ok
+test_scores_for_returns_requested_links_only (test_embeddings.EmbeddingTests.test_scores_for_returns_requested_links_only) ... ok
+test_section_preview_is_bounded_and_private (test_embeddings.EmbeddingTests.test_section_preview_is_bounded_and_private) ... ok
+test_source_body_is_split_and_template_heading_is_separate (test_embeddings.EmbeddingTests.test_source_body_is_split_and_template_heading_is_separate) ... ok
+test_direct_transfer_records_exact_input_location (test_generation_contract.GenerationContract.test_direct_transfer_records_exact_input_location) ... ok
+test_numeric_changes_are_rejected (test_generation_contract.GenerationContract.test_numeric_changes_are_rejected) ... ok
+test_rejected_candidate_is_only_in_audit (test_generation_contract.GenerationContract.test_rejected_candidate_is_only_in_audit) ... ok
+test_shared_http_limit_across_service_instances (test_generation_contract.GenerationContract.test_shared_http_limit_across_service_instances) ... ok
+test_slow_first_chunk_does_not_block_replacement_work (test_generation_contract.GenerationContract.test_slow_first_chunk_does_not_block_replacement_work) ... ok
+test_live_http_pipeline_and_fail_closed (test_jobs.Acceptance.test_live_http_pipeline_and_fail_closed) ... ok
+test_queue_survives_browser_disconnect (test_jobs.Acceptance.test_queue_survives_browser_disconnect) ... ok
+test_inline_break_after_insertion (test_jobs.Boundaries.test_inline_break_after_insertion) ... ok
+test_section_properties_stay_after_insert (test_jobs.Boundaries.test_section_properties_stay_after_insert) ... ok
+test_complete_schema_created_before_cleanup_and_preserved_on_restart (test_migrations.MigrationTests.test_complete_schema_created_before_cleanup_and_preserved_on_restart) ... ok
+test_future_schema_is_rejected_without_modification (test_migrations.MigrationTests.test_future_schema_is_rejected_without_modification) ... ok
+test_migration_cli_exits_without_starting_server (test_migrations.MigrationTests.test_migration_cli_exits_without_starting_server) ... ok
+test_storage_identity_survives_restart_and_expired_cookie_is_cleared (test_migrations.MigrationTests.test_storage_identity_survives_restart_and_expired_cookie_is_cleared) ... ok
+test_malformed_tokens_rejected (test_office_tokens.OfficeTokenTests.test_malformed_tokens_rejected) ... ok
+test_token_binds_document_owner_operation_and_expiry (test_office_tokens.OfficeTokenTests.test_token_binds_document_owner_operation_and_expiry) ... ok
+test_auto_copy_only_requested_document_from_three_sources (test_orchestration_runs.OrchestrationRuns.test_auto_copy_only_requested_document_from_three_sources) ... ok
+test_auto_copy_requires_valid_explicit_source_ids (test_orchestration_runs.OrchestrationRuns.test_auto_copy_requires_valid_explicit_source_ids) ... ok
+test_compose_copies_selected_objects_with_captions_and_image_parts (test_orchestration_runs.OrchestrationRuns.test_compose_copies_selected_objects_with_captions_and_image_parts) ... ok
+test_compose_figure_only_does_not_rewrite_or_duplicate_caption (test_orchestration_runs.OrchestrationRuns.test_compose_figure_only_does_not_rewrite_or_duplicate_caption) ... ok
+test_compose_uses_retrieval_and_keeps_source_revision (test_orchestration_runs.OrchestrationRuns.test_compose_uses_retrieval_and_keeps_source_revision) ... ok
+test_full_copy_includes_preamble_no_heading_and_table_with_provenance (test_orchestration_runs.OrchestrationRuns.test_full_copy_includes_preamble_no_heading_and_table_with_provenance) ... ok
+test_no_evidence_is_explicit_and_never_sent_to_generator (test_orchestration_runs.OrchestrationRuns.test_no_evidence_is_explicit_and_never_sent_to_generator) ... ok
+test_old_copy_plan_without_explicit_selection_cannot_run (test_orchestration_runs.OrchestrationRuns.test_old_copy_plan_without_explicit_selection_cannot_run) ... ok
+test_planner_repairs_schema_once_but_does_not_retry_provider_failure (test_orchestration_runs.OrchestrationRuns.test_planner_repairs_schema_once_but_does_not_retry_provider_failure) ... ok
+test_reader_cannot_run_and_revoked_editor_cannot_publish (test_orchestration_runs.OrchestrationRuns.test_reader_cannot_run_and_revoked_editor_cannot_publish) ... ok
+test_restart_preserves_ready_plan_and_reconciles_completed_job (test_orchestration_runs.OrchestrationRuns.test_restart_preserves_ready_plan_and_reconciles_completed_job) ... ok
+test_sections_generate_in_parallel_through_existing_build (test_orchestration_runs.OrchestrationRuns.test_sections_generate_in_parallel_through_existing_build) ... ok
+test_table_citations_and_overlapping_windows_resolve_to_exact_original (test_orchestration_runs.OrchestrationRuns.test_table_citations_and_overlapping_windows_resolve_to_exact_original) ... ok
+test_table_generation_includes_verified_labels_units_and_cell_provenance (test_orchestration_runs.OrchestrationRuns.test_table_generation_includes_verified_labels_units_and_cell_provenance) ... ok
+test_builtin_template_and_offline_plan (test_orchestrator.OrchestratorTests.test_builtin_template_and_offline_plan) ... ok
+test_restart_and_retention (test_pipeline.JobCases.test_restart_and_retention) ... ok
+test_round_trip_and_separate_sessions (test_pipeline.JobCases.test_round_trip_and_separate_sessions) ... ok
+test_upload_and_validation (test_pipeline.JobCases.test_upload_and_validation) ... ok
+test_bad_verdict (test_pipeline.LlmCases.test_bad_verdict) ... ok
+test_blank_text_does_not_call_ai (test_pipeline.LlmCases.test_blank_text_does_not_call_ai) ... ok
+test_clean (test_pipeline.LlmCases.test_clean) ... ok
+test_failed_queued_fragment_stops_build (test_pipeline.LlmCases.test_failed_queued_fragment_stops_build) ... ok
+test_four_concurrent_fragments_keep_document_order (test_pipeline.LlmCases.test_four_concurrent_fragments_keep_document_order) ... ok
+test_local_fact_check_rejects_literal_changes (test_pipeline.LlmCases.test_local_fact_check_rejects_literal_changes) ... ok
+test_missing_list_item (test_pipeline.LlmCases.test_missing_list_item) ... ok
+test_rejected_custom_review_keeps_exact_context (test_pipeline.LlmCases.test_rejected_custom_review_keeps_exact_context) ... ok
+test_rejected_review_does_not_retry (test_pipeline.LlmCases.test_rejected_review_does_not_retry) ... ok
+test_reviewer_receives_exact_generation_context (test_pipeline.LlmCases.test_reviewer_receives_exact_generation_context) ... ok
+test_rewrites_in_three_modes (test_pipeline.LlmCases.test_rewrites_in_three_modes) ... ok
+test_service_error_does_not_retry_review (test_pipeline.LlmCases.test_service_error_does_not_retry_review) ... ok
+test_unsupported_semantics (test_pipeline.LlmCases.test_unsupported_semantics) ... ok
+test_auth_and_wrong_path_no_retry (test_pipeline.TransportCases.test_auth_and_wrong_path_no_retry) ... ok
+test_http_rewrite_and_verdict (test_pipeline.TransportCases.test_http_rewrite_and_verdict) ... ok
+test_location_restriction_has_a_specific_hint (test_pipeline.TransportCases.test_location_restriction_has_a_specific_hint) ... ok
+test_provider_error_detail_is_safe_and_actionable (test_pipeline.TransportCases.test_provider_error_detail_is_safe_and_actionable) ... ok
+test_provider_plain_error_detail_is_safe (test_pipeline.TransportCases.test_provider_plain_error_detail_is_safe) ... ok
+test_retries_and_models (test_pipeline.TransportCases.test_retries_and_models) ... ok
+test_server_allowlist (test_pipeline.TransportCases.test_server_allowlist) ... ok
+test_thinking_is_only_sent_when_disabled_by_user (test_pipeline.TransportCases.test_thinking_is_only_sent_when_disabled_by_user) ... ok
+test_append_order_and_template_parts (test_pipeline.WordCases.test_append_order_and_template_parts) ... ok
+test_chunk_limit (test_pipeline.WordCases.test_chunk_limit) ... ok
+test_conflicting_style_ids (test_pipeline.WordCases.test_conflicting_style_ids) ... ok
+test_corrupt_docx (test_pipeline.WordCases.test_corrupt_docx) ... ok
+test_disabled_objects_merge_fragments (test_pipeline.WordCases.test_disabled_objects_merge_fragments) ... ok
+test_empty_warning (test_pipeline.WordCases.test_empty_warning) ... ok
+test_final_format_applies_to_headings_and_normalizes_dashes (test_pipeline.WordCases.test_final_format_applies_to_headings_and_normalizes_dashes) ... ok
+test_final_format_includes_signature_headings (test_pipeline.WordCases.test_final_format_includes_signature_headings) ... ok
+test_format_and_dash (test_pipeline.WordCases.test_format_and_dash) ... ok
+test_headings_and_object_counts (test_pipeline.WordCases.test_headings_and_object_counts) ... ok
+test_kept_objects_split_fragments (test_pipeline.WordCases.test_kept_objects_split_fragments) ... ok
+test_list_numbering (test_pipeline.WordCases.test_list_numbering) ... ok
+test_repeated_graphs_ids_images_and_captions (test_pipeline.WordCases.test_repeated_graphs_ids_images_and_captions) ... ok
+test_signatures (test_pipeline.WordCases.test_signatures) ... ok
+test_style_inheritance_flat_boundaries_and_empty (test_pipeline.WordCases.test_style_inheritance_flat_boundaries_and_empty) ... ok
+test_toc_number_priority (test_pipeline.WordCases.test_toc_number_priority) ... ok
+test_trailing_breaks (test_pipeline.WordCases.test_trailing_breaks) ... ok
+test_base_model_does_not_match_pro_variant (test_retrieval.RetrievalTests.test_base_model_does_not_match_pro_variant) ... ok
+test_persistent_quotes_and_owner_filter (test_retrieval.RetrievalTests.test_persistent_quotes_and_owner_filter) ... ok
+test_login_does_not_grant_another_users_project (test_workspace.WorkspaceTests.test_login_does_not_grant_another_users_project) ... ok
+test_project_roles_and_revocation (test_workspace.WorkspaceTests.test_project_roles_and_revocation) ... ok
+test_yandex_login_creates_and_reuses_account (test_workspace.WorkspaceTests.test_yandex_login_creates_and_reuses_account) ... ok
+test_yandex_login_requires_matching_state (test_workspace.WorkspaceTests.test_yandex_login_requires_matching_state) ... ok
+
+----------------------------------------------------------------------
+Ran 101 tests in 82.399s
+
+OK (skipped=1)

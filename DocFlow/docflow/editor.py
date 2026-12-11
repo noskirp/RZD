@@ -4,7 +4,7 @@ import time
 from copy import deepcopy
 from uuid import uuid4
 from lxml import etree as E
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, UploadFile, File, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from .word import Word, w, text, drawing, paragraph, dump, R, NS, MAIN, xml, resolve as resolve_part
@@ -109,6 +109,45 @@ class ContentEdit(BaseModel):
     blocks: list[ContentBlock] = Field(max_length=30000)
 
 
+@router.put('/api/docs/{ident}/editor/docx')
+def save_docx(req: Request, ident: str, revision: int = Query(ge=0), file: UploadFile = File(...)):
+    """Store the editor's DOCX, retaining history and only proven block origins."""
+    from difflib import SequenceMatcher
+    store, _ = resolve(req, ident)
+    data = file.file.read(50 * 1024 ** 2 + 1)
+    if len(data) > 50 * 1024 ** 2:
+        raise HTTPException(413, 'DOCX превышает 50 МБ.')
+    updated = Word(data)
+    with store.lock, store.db() as db:
+        row = db.execute('SELECT * FROM drafts WHERE doc_id=? ORDER BY revision DESC LIMIT 1', (ident,)).fetchone()
+        if row['revision'] != revision:
+            raise HTTPException(409, 'Документ уже изменён. Скачайте свою копию перед обновлением версии.')
+        original = Word(row['data'])
+        ids, origins = block_map(db, ident, revision)
+        old_nodes = [n for n in original.body if n.tag != w('sectPr')]
+        new_nodes = [n for n in updated.body if n.tag != w('sectPr')]
+        signature = lambda n: E.tostring(n, method='c14n', exclusive=True)
+        matcher = SequenceMatcher(None, [signature(n) for n in old_nodes], [signature(n) for n in new_nodes], autojunk=False)
+        new_ids, new_origins = {}, {}
+        for kind, a, b, c, d in matcher.get_opcodes():
+            for pos in range(c, d):
+                previous = a + pos - c
+                stable = ids.get(str(previous), str(previous)) if kind == 'equal' or (kind == 'replace' and b-a == d-c) else 'n-'+uuid4().hex
+                new_ids[str(pos)] = stable
+                new_origins[stable] = origins.get(stable, [stable]) if kind == 'equal' else []
+        old_heads = {i:ids.get(str(h['pos']), str(h['pos'])) for i,h in enumerate(original.headers)}
+        new_heads = {new_ids[str(h['pos'])]:i for i,h in enumerate(updated.headers)}
+        remap = {str(i):new_heads[stable] for i,stable in old_heads.items() if stable in new_heads}
+        author = req.state.account['user_id'] if req.state.account else req.state.owner
+        current = revision + 1
+        db.execute('INSERT INTO drafts VALUES(?,?,?,?,?)', (ident,current,data,author,time.time()))
+        db.execute('INSERT INTO editor_maps VALUES(?,?,?,?)', (ident,current,json.dumps(new_ids),json.dumps(new_origins)))
+        db.execute('UPDATE docs SET heads=? WHERE id=?', (json.dumps(updated.headers,ensure_ascii=False),ident))
+        db.execute('DELETE FROM evidence_current WHERE doc_id=?', (ident,))
+        project_revision = remap_project_links(db,req.state.owner,ident,remap)
+    return dict(revision=current, headers=updated.headers, heading_remap=remap, project_revision=project_revision)
+
+
 @router.post('/api/documents')
 def create_document(req: Request):
     from .orchestrator import template_bytes
@@ -116,7 +155,8 @@ def create_document(req: Request):
 
 
 @router.get('/api/docs/{ident}/evidence')
-def evidence(req: Request,ident: str,revision: str,head: int,item: int,start: int=0,end: int=100000):
+def evidence(req: Request,ident: str,revision: str,head: int,item: int,start: int=0,end: int=100000,
+             location: str='group',row: int | None=None,column: int | None=None):
     store=req.app.state.store
     with store.db() as db:
         info=store.doc(db,req.state.owner,ident)
@@ -126,13 +166,26 @@ def evidence(req: Request,ident: str,revision: str,head: int,item: int,start: in
         doc=Word(data)
         if retrieval.document_revision(doc)!=revision:
             continue
-        if not (0<=head<len(doc.groups) and 0<=item<len(doc.groups[head])):
-            raise HTTPException(404,'Фрагмент не найден.')
-        block=doc.groups[head][item]
-        value=block.value if block.kind=='text' else ' '.join(text(n) for n in block.value)
+        if location=='body':
+            if not 0<=item<len(doc.body) or list(doc.body)[item].tag==w('sectPr'):
+                raise HTTPException(404,'Фрагмент не найден.')
+            node=list(doc.body)[item]
+            if row is not None or column is not None:
+                rows=node.findall(w('tr'))
+                if row is None or column is None or not 0<=row<len(rows) or not 0<=column<len(rows[row].findall(w('tc'))):
+                    raise HTTPException(404,'Ячейка не найдена.')
+                node=rows[row].findall(w('tc'))[column]
+            value=text(node)
+        elif location=='group':
+            if not (0<=head<len(doc.groups) and 0<=item<len(doc.groups[head])):
+                raise HTTPException(404,'Фрагмент не найден.')
+            block=doc.groups[head][item]
+            value=block.value if block.kind=='text' else ' '.join(text(n) for n in block.value)
+        else:
+            raise HTTPException(400,'Неизвестный адрес фрагмента.')
         if not (0<=start<=end<=len(value)):
             raise HTTPException(400,'Недопустимый диапазон.')
-        return dict(name=info['name'],heading=doc.headers[head]['text'],text=value,quote=value[start:end],
+        return dict(name=info['name'],heading=doc.headers[head]['text'] if 0<=head<len(doc.headers) else 'Основное содержимое',text=value,quote=value[start:end],
                     start=start,end=end,revision=revision)
     raise HTTPException(404,'Исходная версия не найдена.')
 

@@ -36,6 +36,7 @@ if __name__ == '__main__':
         page.get_by_role('button',name='Создать учётную запись',exact=True).click()
         page.get_by_label('Название нового проекта',exact=True).fill('Проверка проекта')
         page.get_by_role('button',name='Создать проект',exact=True).click()
+        page.locator('.document-menu summary').click()
         page.get_by_role('button',name='Шаблон РЭ',exact=True).click()
         page.locator('.document-editor:not([aria-busy]) .document-paper').wait_for()
         assert not errors,errors

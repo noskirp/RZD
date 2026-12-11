@@ -8,3 +8,4 @@ DocFlow/data/
 DocFlow/backups/
 DocFlow/.logs/
 graphify-out/cache/
+**/node_modules/

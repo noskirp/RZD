@@ -1,13 +1,18 @@
 """Accounts and project ACLs sharing the application's SQLite catalogue."""
 import hashlib
+import base64
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 import time
 from contextlib import closing
 from uuid import uuid4
+from urllib.parse import urlencode, urlsplit
+import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 
@@ -25,6 +30,7 @@ def migrate(store):
           CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,name TEXT,created REAL);
           CREATE TABLE IF NOT EXISTS members(project TEXT,user_id TEXT,role TEXT,PRIMARY KEY(project,user_id));
           CREATE TABLE IF NOT EXISTS project_state(project TEXT PRIMARY KEY,revision INTEGER,state TEXT);
+          CREATE TABLE IF NOT EXISTS oauth_identities(provider TEXT NOT NULL, subject TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY(provider,subject));
         """)
 
 
@@ -70,6 +76,59 @@ class State(BaseModel):
 router = APIRouter()
 
 
+def yandex_config():
+    client = os.getenv('YANDEX_CLIENT_ID', '')
+    secret = os.getenv('YANDEX_CLIENT_SECRET', '')
+    redirect = os.getenv('YANDEX_REDIRECT_URI', '')
+    url = urlsplit(redirect)
+    if not client or not secret or not url.netloc or not (url.scheme == 'https' or (url.scheme == 'http' and url.hostname in ('localhost', '127.0.0.1', '::1'))):
+        raise HTTPException(503, 'Вход через Яндекс не настроен.')
+    return client, secret, redirect
+
+
+@router.get('/api/auth/yandex')
+def yandex_start():
+    client, _, redirect = yandex_config()
+    state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
+    query = urlencode({'response_type':'code', 'client_id':client, 'redirect_uri':redirect, 'state':state, 'code_challenge':challenge, 'code_challenge_method':'S256'})
+    response = RedirectResponse('https://oauth.yandex.ru/authorize?' + query, status_code=302)
+    response.set_cookie('docflow_oauth', state + '.' + verifier, max_age=600, httponly=True, samesite='lax', secure=redirect.startswith('https://'), path='/api/auth/yandex/callback')
+    return response
+
+
+@router.get('/api/auth/yandex/callback')
+def yandex_callback(req: Request, code: str = '', state: str = ''):
+    client, secret, redirect = yandex_config()
+    saved = req.cookies.get('docflow_oauth', '').split('.')
+    if len(saved) != 2 or not code or not state or not hmac.compare_digest(saved[0], state):
+        raise HTTPException(400, 'Не удалось проверить запрос авторизации.')
+    try:
+        with httpx.Client(timeout=10, follow_redirects=False) as http:
+            token = http.post('https://oauth.yandex.ru/token', data={'grant_type':'authorization_code', 'code':code, 'client_id':client, 'client_secret':secret, 'redirect_uri':redirect, 'code_verifier':saved[1]})
+            token.raise_for_status()
+            info = http.get('https://login.yandex.ru/info', headers={'Authorization':'OAuth ' + token.json()['access_token']}, params={'format':'json'})
+            info.raise_for_status()
+            subject = str(info.json()['id'])
+            if not subject or len(subject) > 200:
+                raise ValueError('invalid subject')
+    except (httpx.HTTPError, KeyError, ValueError, TypeError):
+        raise HTTPException(502, 'Не удалось завершить вход через Яндекс.') from None
+    with req.app.state.store.db() as db:
+        row = db.execute("SELECT u.* FROM oauth_identities i JOIN users u ON u.id=i.user_id WHERE i.provider='yandex' AND i.subject=?", (subject,)).fetchone()
+        if row:
+            user = dict(row)
+        else:
+            ident = uuid4().hex
+            user = {'id':ident, 'login':'yandex-' + ident}
+            db.execute('INSERT INTO users VALUES(?,?,?)', (ident,user['login'],password_hash(secrets.token_urlsafe(32))))
+            db.execute('INSERT INTO oauth_identities VALUES(?,?,?)', ('yandex',subject,ident))
+    response = RedirectResponse('/', status_code=303)
+    response.delete_cookie('docflow_oauth', path='/api/auth/yandex/callback')
+    begin(req, response, user, secure=redirect.startswith('https://'))
+    return response
+
+
 def account(req):
     value = getattr(req.state, 'account', None)
     if not value:
@@ -77,13 +136,13 @@ def account(req):
     return value
 
 
-def begin(req, response, user):
+def begin(req, response, user, secure=None):
     token = secrets.token_hex(32)
     with req.app.state.store.db() as db:
         db.execute('DELETE FROM sessions WHERE expires<?', (time.time(),))
         db.execute('INSERT INTO sessions VALUES(?,?,?,NULL)', (token,user['id'],time.time()+86400*14))
     response.set_cookie('docflow_auth', token, httponly=True, samesite='strict',
-                        secure=req.url.scheme=='https', max_age=86400*14)
+                        secure=(req.url.scheme=='https' if secure is None else secure), max_age=86400*14)
     return {'id':user['id'], 'login':user['login']}
 
 
@@ -225,4 +284,5 @@ def import_legacy(req: Request, ident: str):
             raise HTTPException(403,'Недопустимый прежний сеанс.')
         db.execute('UPDATE docs SET owner=? WHERE owner=?',(ident,legacy))
         db.execute('UPDATE jobs SET owner=? WHERE owner=?',(ident,legacy))
+        db.execute('UPDATE orchestrations SET owner=? WHERE owner=?',(ident,legacy))
     return {'ok':True}

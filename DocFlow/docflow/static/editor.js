@@ -20,7 +20,11 @@ window.DocumentEditor = (() => {
     for(const [value,label] of [['p','Обычный текст'],['h1','Заголовок 1'],['h2','Заголовок 2'],['h3','Заголовок 3']]){
       const o=el('option',label);o.value=value;format.append(o);
     }
-    controls.append(format,save,history,restore,exportLink,status);
+    const historyMenu=el('details');historyMenu.className='document-history';
+    const historyTitle=el('summary','История');
+    const historyContent=el('div');historyContent.className='history-content';
+    historyContent.append(history,restore);historyMenu.append(historyTitle,historyContent);
+    controls.append(format,save,status,historyMenu,exportLink);
     const work=el('div');work.className='document-work';
     const viewport=el('div');viewport.className='paper-viewport';
     const paper=el('div');paper.className='document-paper';paper.contentEditable='false';
@@ -30,7 +34,7 @@ window.DocumentEditor = (() => {
     const actions=el('div');actions.className='selection-actions';actions.hidden=true;actions.setAttribute('role','toolbar');actions.setAttribute('aria-label','Действия с выделением');
     const showSources=el('button','Показать источники'),search=el('button','Найти в исходниках');
     for(const button of [showSources,search])button.onpointerdown=e=>e.preventDefault();
-    actions.append(showSources,search);viewport.append(paper);work.append(viewport,drawer);root.append(controls,work,actions);
+    actions.append(el('span','Выделенный текст:'),showSources,search);viewport.append(paper);work.append(viewport,drawer);root.append(controls,actions,work);
     let state=null,dirty=false,timer=null,pending=null,mutation=0,savedRange=null,savedText='',querySerial=0,parents=[];
     const instance={root,options,ready:null,flush,selectionChanged,isDirty:()=>dirty||Boolean(pending)};
     if(window.WorkspaceUI?.canEdit===false){
@@ -105,9 +109,7 @@ window.DocumentEditor = (() => {
       const range=selection.getRangeAt(0);
       if(!paper.contains(range.startContainer)||!paper.contains(range.endContainer)){if(!actions.contains(document.activeElement))actions.hidden=true;return;}
       if(!selection.toString().trim()){actions.hidden=true;return;}
-      savedRange=range.cloneRange();savedText=selection.toString();const rect=range.getBoundingClientRect();actions.hidden=false;
-      actions.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-actions.offsetWidth-12))+'px';
-      actions.style.top=Math.max(72,Math.min(rect.top-actions.offsetHeight-10,window.innerHeight-actions.offsetHeight-12))+'px';
+      savedRange=range.cloneRange();savedText=selection.toString();actions.hidden=false;
       const anchor=selection.anchorNode?.nodeType===Node.ELEMENT_NODE?selection.anchorNode:selection.anchorNode?.parentElement;
       const block=anchor?.closest('h1,h2,h3,p,div[data-block-id]');
       format.value=block&&/^H[1-3]$/.test(block.tagName)?block.tagName.toLowerCase():'p';
@@ -116,7 +118,7 @@ window.DocumentEditor = (() => {
       drawer.hidden=false;drawer.replaceChildren();
       const heading=el('div');heading.className='source-panel-heading';
       const close=el('button','Закрыть');close.onclick=()=>{drawer.hidden=true;};
-      heading.append(el('h3',title),close);drawer.append(heading,el('blockquote',selected));return drawer;
+      heading.append(el('h3',title),close);drawer.append(heading);return drawer;
     }
     function highlight(ids){
       document.querySelectorAll('#left .source-used').forEach(e=>e.classList.remove('source-used'));
@@ -124,19 +126,29 @@ window.DocumentEditor = (() => {
     }
     async function openEvidence(e){
       const params=new URLSearchParams({revision:e.source_revision,head:e.head,item:e.item,start:e.start||0,end:e.end||e.quote.length});
+      for(const field of ['location','row','column'])if(e[field]!==undefined)params.set(field,e[field]);
       const value=await request('docs/'+e.source_id+'/evidence?'+params),panel=document.getElementById('left');
       panel.querySelector('.evidence-preview')?.remove();
       const preview=el('section');preview.className='evidence-preview citations';preview.append(el('h3',value.name),el('p',value.heading));
       const quote=el('p');quote.append(document.createTextNode(value.text.slice(0,value.start)),el('mark',value.quote),document.createTextNode(value.text.slice(value.end)));
-      preview.append(quote);panel.prepend(preview);preview.scrollIntoView({block:'nearest'});
+      const close=el('button','Закрыть');close.onclick=()=>preview.remove();
+      preview.append(close,quote);panel.append(preview);
+      const toggle=document.querySelector('.mobile-source-toggle[aria-expanded="false"]');
+      if(toggle)toggle.click();
+      preview.scrollIntoView({block:'nearest'});
     }
     showSources.onclick=()=>{
       if(!savedRange)return;
       const selected=savedText,ids=new Set(touched(savedRange));
+      const selectedBlocks=[...paper.children].filter(node=>ids.has(node.dataset.blockId));
+      if(selectedBlocks.length!==1 || selected.trim()!==selectedBlocks[0].innerText.trim()){
+        search.onclick();
+        return;
+      }
       const evidence=state.audit.filter(r=>(r.output_blocks||[]).some(id=>ids.has(id))).flatMap(r=>r.evidence||[]);
       const panel=sourcePanel('Источники фрагмента',selected);
       panel.append(el('p',dirty||state.revision?'Текст редактировался. Источники показывают происхождение и требуют сверки.':'Сохранённые источники затронутых фрагментов.'));
-      const unique=new Map(evidence.map(e=>[JSON.stringify([e.source_id,e.head,e.item,e.start,e.end]),e]));highlight(new Set(evidence.map(e=>e.source_id)));
+      const unique=new Map(evidence.map(e=>[JSON.stringify([e.source_id,e.source_revision,e.location,e.head,e.item,e.row,e.column,e.start,e.end]),e]));highlight(new Set(evidence.map(e=>e.source_id)));
       if(!unique.size)panel.append(el('p','Для выделенного текста нет сохранённых источников. Можно найти подходящие выдержки.'));
       for(const e of unique.values()){
         const card=el('section');card.className='evidence-card';const name=el('button',e.name||e.source_id);
@@ -209,7 +221,7 @@ window.DocumentEditor = (() => {
       try{
         const version=history.value;await flush();
         const result=await request('docs/'+doc.id+'/editor/restore/'+version,'POST',{revision:state.revision});
-        instance.options.onSaved?.(result);
+        historyMenu.open=false;instance.options.onSaved?.(result);
         instances.delete(doc.id);const parent=root.parentNode;root.remove();await api.show(doc,parent,instance.options);
       }catch(error){setStatus(error.message,true);}
     };

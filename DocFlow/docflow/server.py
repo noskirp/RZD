@@ -21,10 +21,11 @@ from . import workspace
 from . import editor
 from . import retrieval
 from . import orchestrator
+from . import orchestration_runs
 
 ROOT = Path(__file__).resolve().parent
 DEMO = ROOT.parent / 'examples'
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 class Settings(BaseModel):
     base: str = ''
@@ -90,6 +91,7 @@ class Storage:
             editor.migrate(self)
             retrieval.migrate(self)
             orchestrator.migrate(self)
+            orchestration_runs.migrate(self)
             with self.db() as db:
                 db.execute('CREATE TABLE IF NOT EXISTS app_meta(key TEXT PRIMARY KEY,value TEXT)')
                 db.execute("INSERT OR IGNORE INTO app_meta VALUES('storage_id',?)",(uuid4().hex,))
@@ -113,6 +115,11 @@ class Storage:
         cutoff = time.time() - self.days * 86400
         with self.lock,self.db() as db:
             active = set()
+            for row in db.execute("SELECT data FROM orchestrations WHERE created>=? OR status IN ('planning','running')", (cutoff,)):
+                plan = json.loads(row['data'])
+                active.update(ref['id'] for ref in plan['snapshots'])
+                if plan.get('template'):
+                    active.add(plan['template']['id'])
             for r in db.execute("SELECT inputs FROM jobs WHERE status IN ('queued','running')"):
                 active.update(json.loads(r['inputs']))
             active.update(r['doc_id'] for r in db.execute("SELECT doc_id FROM document_index WHERE status IN ('queued','running')"))
@@ -465,5 +472,6 @@ def app_factory(folder,workers=2,days=30,base='',model='',allowed=(),llm_concurr
     app.include_router(workspace.router)
     app.include_router(editor.router)
     app.include_router(orchestrator.router)
+    app.include_router(orchestration_runs.router)
     app.mount('/', StaticFiles(directory=ROOT / 'static', html=True), name='interface')
     return app

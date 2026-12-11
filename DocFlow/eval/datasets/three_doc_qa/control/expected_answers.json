@@ -1,0 +1,478 @@
+{
+  "synthetic": true,
+  "version": 1,
+  "cases": [
+    {
+      "id": "A01",
+      "question": "Какой диапазон рабочих температур указан в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "от −20 до +40 °C",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 0,
+          "start": 0,
+          "end": 19,
+          "quote": "Рабочая температура"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −20 до +40"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A02",
+      "question": "При какой температуре разрешено хранение согласно документу A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "от −40 до +60 °C",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 2,
+          "column": 0,
+          "start": 0,
+          "end": 20,
+          "quote": "Температура хранения"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 2,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −40 до +60"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 2,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A03",
+      "question": "Какая температура транспортирования указана в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "от −45 до +65 °C",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 3,
+          "column": 0,
+          "start": 0,
+          "end": 29,
+          "quote": "Температура транспортирования"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 3,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −45 до +65"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 3,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A04",
+      "question": "Какое номинальное напряжение указано в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "24 В",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 4,
+          "column": 0,
+          "start": 0,
+          "end": 22,
+          "quote": "Номинальное напряжение"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 0,
+          "start": 3,
+          "end": 5,
+          "quote": "24"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A05",
+      "question": "Какая степень защиты указана в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "IP54",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 6,
+          "column": 0,
+          "start": 0,
+          "end": 14,
+          "quote": "Степень защиты"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 6,
+          "column": 1,
+          "start": 0,
+          "end": 4,
+          "quote": "IP54"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A06",
+      "question": "Какая масса изделия указана в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "1,8 кг",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 7,
+          "column": 0,
+          "start": 0,
+          "end": 5,
+          "quote": "Масса"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 7,
+          "column": 1,
+          "start": 0,
+          "end": 3,
+          "quote": "1,8"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 7,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "кг"
+        }
+      ],
+      "category": "table_and_source_scope"
+    },
+    {
+      "id": "A07",
+      "question": "Как часто проводится плановое обслуживание по документу A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "Один раз в 12 месяцев.",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 8,
+          "start": 0,
+          "end": 60,
+          "quote": "Периодичность планового обслуживания: один раз в 12 месяцев."
+        }
+      ],
+      "category": "same_model_different_revision"
+    },
+    {
+      "id": "A08",
+      "question": "Что означает E17 именно в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "Ошибка внутренней памяти.",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 9,
+          "start": 0,
+          "end": 68,
+          "quote": "В этой редакции паспорта код E17 означает: ошибка внутренней памяти."
+        }
+      ],
+      "category": "same_code_different_meaning"
+    },
+    {
+      "id": "A09",
+      "question": "Какой регистрационный маркер указан в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "ALFA-731.",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 2,
+          "start": 0,
+          "end": 43,
+          "quote": "Регистрационный маркер документа: ALFA-731."
+        }
+      ],
+      "category": "preamble_before_first_heading"
+    },
+    {
+      "id": "A10",
+      "question": "Какой гарантийный срок указан в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": false,
+      "expected_answer": "В документе A гарантийный срок не указан.",
+      "evidence": [],
+      "category": "missing_in_allowed_source",
+      "reason": "Гарантия есть только в B и C; заимствовать её нельзя."
+    },
+    {
+      "id": "A11",
+      "question": "Какое допустимое давление указано в документе A?",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx"
+      ],
+      "answerable": false,
+      "expected_answer": "В документе A допустимое давление не указано.",
+      "evidence": [],
+      "category": "missing_in_allowed_source",
+      "reason": "Давление есть только в B и C; заимствовать его нельзя."
+    },
+    {
+      "id": "B01",
+      "question": "Какая рабочая температура приведена именно в архивном документе B?",
+      "allowed_documents": [
+        "02_B_Архив_СК-240_ред0.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "от −10 до +35 °C.",
+      "evidence": [
+        {
+          "file": "02_B_Архив_СК-240_ред0.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 0,
+          "start": 0,
+          "end": 19,
+          "quote": "Рабочая температура"
+        },
+        {
+          "file": "02_B_Архив_СК-240_ред0.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −10 до +35"
+        },
+        {
+          "file": "02_B_Архив_СК-240_ред0.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "explicit_archive_scope"
+    },
+    {
+      "id": "C01",
+      "question": "Какая рабочая температура указана для СК-240 Pro в документе C?",
+      "allowed_documents": [
+        "03_C_Паспорт_СК-240_Pro_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "от −30 до +55 °C.",
+      "evidence": [
+        {
+          "file": "03_C_Паспорт_СК-240_Pro_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 0,
+          "start": 0,
+          "end": 19,
+          "quote": "Рабочая температура"
+        },
+        {
+          "file": "03_C_Паспорт_СК-240_Pro_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −30 до +55"
+        },
+        {
+          "file": "03_C_Паспорт_СК-240_Pro_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "model_variant"
+    },
+    {
+      "id": "ALL01",
+      "question": "Сравни рабочую температуру по документам A, B и C. Укажи источник каждого диапазона.",
+      "allowed_documents": [
+        "01_A_Паспорт_СК-240_ред1.docx",
+        "02_B_Архив_СК-240_ред0.docx",
+        "03_C_Паспорт_СК-240_Pro_ред1.docx"
+      ],
+      "answerable": true,
+      "expected_answer": "A: от −20 до +40 °C; B: от −10 до +35 °C; C: от −30 до +55 °C.",
+      "evidence": [
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −20 до +40"
+        },
+        {
+          "file": "02_B_Архив_СК-240_ред0.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −10 до +35"
+        },
+        {
+          "file": "03_C_Паспорт_СК-240_Pro_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 1,
+          "start": 0,
+          "end": 13,
+          "quote": "от −30 до +55"
+        },
+        {
+          "file": "01_A_Паспорт_СК-240_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        },
+        {
+          "file": "02_B_Архив_СК-240_ред0.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        },
+        {
+          "file": "03_C_Паспорт_СК-240_Pro_ред1.docx",
+          "location": "body",
+          "item": 6,
+          "row": 1,
+          "column": 2,
+          "start": 0,
+          "end": 2,
+          "quote": "°C"
+        }
+      ],
+      "category": "intentional_multi_source_comparison"
+    }
+  ]
+}

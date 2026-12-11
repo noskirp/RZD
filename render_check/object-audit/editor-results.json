@@ -1,0 +1,20 @@
+[
+  {
+    "case": "standard",
+    "expected_visible_images": 1,
+    "visible_images": 1,
+    "status": "PASS"
+  },
+  {
+    "case": "two_sources_same_rid",
+    "expected_visible_images": 2,
+    "visible_images": 2,
+    "status": "PASS"
+  },
+  {
+    "case": "photo_inside_table",
+    "expected_visible_images": 1,
+    "visible_images": 0,
+    "status": "FAIL"
+  }
+]

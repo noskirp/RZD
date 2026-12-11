@@ -1,0 +1,6 @@
+{
+  "name": "docflow-editor-assets",
+  "private": true,
+  "scripts": { "vendor": "node scripts/vendor-editor.cjs" },
+  "dependencies": { "superdoc": "1.47.6" }
+}

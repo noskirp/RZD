@@ -1,0 +1,1 @@
+PASS: request for first file selects only 03_������.docx; other two absent from preview and resulting DOCX
