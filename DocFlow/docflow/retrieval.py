@@ -144,14 +144,40 @@ def document_revision(doc):
     return digest.hexdigest()
 
 
-def applies_to(subject,content):
-    normalize=lambda value:' '.join(value.casefold().rstrip('.').split())
-    models={normalize(v) for v in re.findall(r'[a-zа-яё]+-\d+[\w.-]*(?:[ \t]+(?:pro|plus|max|ultra|mini))?',
-                          content.casefold())}
-    requested=normalize(subject.strip())
-    if re.fullmatch(r'[a-zа-яё]+-\d+[\w.-]*(?:[ \t]+(?:pro|plus|max|ultra|mini))?',requested):
-        return models=={requested}
-    return bool(re.search(r'(?<![\w-])'+re.escape(subject)+r'(?![\w-])',content,re.I))
+# Product code: letters, hyphen, digits, optional suffix and edition word. "_" ends the code,
+# so a file name like "Паспорт_СК-240_ред1" yields СК-240, not "ск-240_ред1".
+MODEL=r'[a-zа-яё]+-\d+[^\W_]*(?:[.-][^\W_]+)*(?:[ \t]+(?:pro|plus|max|ultra|mini))?'
+
+
+def _normalize(value):
+    return ' '.join(value.casefold().rstrip('.').split())
+
+
+def models(value):
+    return {_normalize(v) for v in re.findall(MODEL,value.casefold())}
+
+
+def document_label(name):
+    """File name as text: without extension, with "_" as a separator."""
+    return re.sub(r'\.(?:docx|dotx|docm|dotm)$','',name or '',flags=re.I).replace('_',' ')
+
+
+def applies_to(subject,content,document=''):
+    """Does a fragment belong to the product?
+
+    content is the fragment with its headings; document describes the whole file (its name,
+    or the codes its text mentions). The nearest level that names any product decides:
+    a fragment that names other products or several of them is excluded, and a fragment
+    that names none inherits the document's product."""
+    requested=_normalize(subject.strip())
+    if re.fullmatch(MODEL,requested):
+        for scope in (content,document):
+            found=models(scope)
+            if found:
+                return found=={requested}
+        return False
+    pattern=r'(?<![\w-])'+re.escape(subject.strip())+r'(?![\w-])'
+    return bool(re.search(pattern,content,re.I) or re.search(pattern,document,re.I))
 
 
 def search(store,owner,ids,query,limit=8,subject='',revisions=None):
@@ -174,6 +200,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
         conditions=' OR '.join('(doc_id=? AND revision=? AND model=? AND id IN (SELECT id FROM evidence_members))' for i in ids if i in versions) or '0'
         values=[value for i in ids if i in versions for value in (i,revisions[i],versions[i])]
         rows=[dict(r) for r in db.execute('SELECT * FROM evidence WHERE '+conditions,values)]
+        names={r['id']:r['name'] for r in db.execute('SELECT id,name FROM docs WHERE id IN ('+','.join('?'*len(ids))+')',ids)}
         for row in rows:
             spans=db.execute('SELECT addresses FROM evidence_spans WHERE id=?',(row['id'],)).fetchone()
             if spans:
@@ -183,6 +210,19 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
         lexical=[r['id'] for r in db.execute(
             'SELECT id FROM evidence_fts WHERE evidence_fts MATCH ? AND id IN (SELECT id FROM evidence WHERE '+conditions+') ORDER BY bm25(evidence_fts) LIMIT 100',
             [match,*values])] if match else []
+    scopes={}
+    if subject:
+        def fragment_scope(row):
+            name=names.get(row['doc_id'],'')
+            context=row['context'][len(name):] if name and row['context'].startswith(name) else row['context']
+            return context+' '+row['quote']
+        for ident in ids:
+            label=document_label(names.get(ident,''))
+            if models(label):
+                scopes[ident]=label
+            else:
+                mentioned=set().union(*(models(fragment_scope(r)) for r in rows if r['doc_id']==ident))
+                scopes[ident]=label+' '+', '.join(sorted(mentioned))
     scores={}
     rankings=[lexical]
     mode='lexical'
@@ -210,7 +250,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
     for row in rows:
         if row['id'] not in scores:
             continue
-        if subject and not applies_to(subject,row['context']+' '+row['quote']):
+        if subject and not applies_to(subject,fragment_scope(row),scopes[row['doc_id']]):
             continue
         row.pop('vector')
         row['score']=scores[row['id']]

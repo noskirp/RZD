@@ -301,6 +301,7 @@ def _reviewed_once(source,payload,service,rule=''):
     issues = [' '.join(str(i).split())[:240] for i in issues if str(i).strip()] if isinstance(issues, list) else []
     if not verdict['ok']:
         detail = '; '.join(issues[:3]) if issues else 'Проверьте исходный текст и правило.'
+        detail = detail if detail.endswith(('.', '!', '?')) else detail + '.'
         raise ReviewRejected('Смысловая проверка отклонила фрагмент. ' + detail + note, candidate)
     result = Accepted(candidate)
     result.notes = tuple((['Изменения фактов одобрены проверкой: ' + '; '.join(local)] if local else [])
