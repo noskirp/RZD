@@ -323,11 +323,57 @@ class LlmCases(TestCase):
         with self.assertRaisesRegex(ValueError, 'Смысловая проверка'):
             reviewed('Редактор хранит исходники.', 'expand', '', svc)
     def test_bad_verdict(self):
-        for obj in ['{}','да','{"ok":true,"issues":["ошибка"]}']:
+        for obj in ['{}','да','{"ok":"yes","issues":[]}']:
             svc = mock.Mock()
             svc.chat.side_effect = ['Текст.', obj] * 2
             with self.assertRaises(ValueError):
                 reviewed('Текст.', 'expand', '', svc)
+    def test_verdict_with_remarks_or_surrounding_text_is_accepted(self):
+        for obj in ['{"ok":true,"issues":["стиль можно улучшить"]}',
+                    'Проверка завершена.\n```json\n{"ok": true, "issues": []}\n```']:
+            with self.subTest(obj=obj):
+                svc = mock.Mock()
+                svc.chat.side_effect = ['Редактор загрузит DOCX.', obj]
+                result = reviewed('Редактор загрузил DOCX.', 'custom', 'В будущем времени.', svc)
+                self.assertEqual(result, 'Редактор загрузит DOCX.')
+        self.assertEqual(result.notes, ())
+    def test_requested_literal_changes_reach_the_reviewer(self):
+        cases = [('Насос НД-200 включают вручную.', 'НАСОС НД-200 ВКЛЮЧАЮТ ВРУЧНУЮ.', 'Сделай весь текст капсом.', []),
+                 ('Испытания по ГОСТ 15150.', 'Испытания по государственному стандарту 15150.', 'Раскрой сокращения.', ['пропущено: ГОСТ']),
+                 ('Давление 1,5 МПа.', 'Давление 1.5 МПа.', 'Замени десятичную запятую точкой.', []),
+                 ('– Загрузить.\n– Проверить.', 'Загрузить и проверить.', 'Преврати список в одно предложение.',
+                  ['изменено число пунктов списка: 2 → 0'])]
+        for source, candidate, instruction, local in cases:
+            with self.subTest(instruction=instruction):
+                svc = mock.Mock()
+                svc.chat.side_effect = [candidate, '{"ok":true,"issues":[]}']
+                result = reviewed(source, 'custom', instruction, svc)
+                self.assertEqual(result, candidate)
+                self.assertEqual(json.loads(svc.chat.call_args_list[1].args[1])['local_check'], local)
+                self.assertEqual(bool(result.notes), bool(local))
+    def test_rejected_free_form_rule_explains_local_differences(self):
+        svc = mock.Mock()
+        svc.chat.side_effect = ['Проверка ежемесячно, не реже 2 раз.', '{"ok":false,"issues":["Добавлено требование"]}']
+        with self.assertRaisesRegex(ValueError, 'Добавлено требование.*добавлено: 2'):
+            reviewed('Проверка ежемесячно.', 'custom', 'Уточни формулировку.', svc)
+    def test_strict_rules_ignore_spelling_of_the_same_facts(self):
+        svc = mock.Mock()
+        svc.chat.side_effect = ['ДАВЛЕНИЕ 1.5 МПа по руководству оператора, 1000 шт.', '{"ok":true,"issues":[]}']
+        source = 'Рабочее давление составляет 1,5 МПа согласно «Руководству оператора»; партия 1 000 шт.'
+        self.assertEqual(reviewed(source, 'shorten', '', svc), 'ДАВЛЕНИЕ 1.5 МПа по руководству оператора, 1000 шт.')
+        self.assertEqual(svc.chat.call_count, 2)
+    def test_approved_changes_are_reported(self):
+        from docflow.ai import Accepted
+        def accept(*args):
+            result = Accepted('Новый текст.')
+            result.notes = ('Изменения фактов одобрены проверкой: пропущено: ГОСТ',)
+            return result
+        with mock.patch('docflow.pipeline.reviewed', side_effect=accept):
+            _, warnings, audit = build({'s': doc(SRC)}, doc(TEMPLATE), [link(0, 0, rule='custom', instruction='x')], Service())
+        self.assertTrue(any('пропущено: ГОСТ' in warning for warning in warnings))
+        self.assertIn('review_notes', audit[0]['checks'])
+        self.assertEqual(audit[0]['status'], 'reviewed')
+        self.assertIs(type(audit[0]['text']), str)
     def test_missing_list_item(self):
         svc = mock.Mock()
         svc.chat.return_value = '– Загрузить.'
