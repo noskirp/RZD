@@ -44,9 +44,11 @@ window.DocumentOrchestrator = (() => {
           row.append(el('p','Найдено фрагментов: '+section.evidence.length));
           const details=el('details');details.append(el('summary','Исходные выдержки'));
           for(const evidence of section.evidence){
-            const processing=evidence.rule==='direct'?'Перенести без изменений':evidence.rule==='custom'?'Преобразовать':'Обработка не выбрана';
+            const merged=evidence.rule==='custom'&&section.evidence.filter(e=>e.rule==='custom'&&e.group===evidence.group).length>1;
+            const processing=evidence.rule==='direct'?'Перенести без изменений':merged?'Свести с другими фрагментами (группа '+(evidence.group+1)+')':evidence.rule==='custom'?'Преобразовать':evidence.rule==='skip'?'Не используется: повтор или не относится к разделу':'Обработка не выбрана';
             details.append(el('p',evidence.name+' · '+processing),el('blockquote',evidence.quote));
-            if(evidence.rule==='custom'&&evidence.instruction)details.append(el('p',evidence.instruction));
+            const first=section.evidence.find(e=>e.rule==='custom'&&e.group===evidence.group);
+            if(evidence.rule==='custom'&&evidence.instruction&&(!merged||first===evidence))details.append(el('p',evidence.instruction));
           }
           row.append(details);
         }
@@ -60,7 +62,7 @@ window.DocumentOrchestrator = (() => {
       if(plan.mode==='copy_full'&&!plan.source_ids?.length){
         build.disabled=true;status.textContent='Старый план не содержит явного выбора файлов. Нажмите «Подготовить план», чтобы создать новый.';
       }
-      if(plan.mode==='compose'&&plan.sections.some(s=>s.evidence.some(e=>!['direct','custom'].includes(e.rule)))){
+      if(plan.mode==='compose'&&plan.sections.some(s=>s.evidence.some(e=>!['direct','custom','skip'].includes(e.rule)))){
         build.disabled=true;status.textContent='В старом плане не выбрана обработка фрагментов. Нажмите «Подготовить план», чтобы создать новый.';
       }
     }

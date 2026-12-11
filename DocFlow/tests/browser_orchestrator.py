@@ -24,8 +24,9 @@ def chat(service, system, content):
             dict(title='Использование',goal='Указать скорость М-120',questions=['Скорость М-120'],queries=['Скорость М-120'])]))
     if 'candidate' in value:
         return '{"ok":true,"issues":[]}'
-    if 'fragment' in value:
-        return json.dumps(dict(rule='custom' if '30' in value['fragment']['quote'] else 'direct', instruction='Упрости формулировку'))
+    if 'fragments' in value:
+        return json.dumps(dict(routes=[dict(ids=[f['id']], rule='custom' if '30' in f['quote'] else 'direct',
+            instruction='Упрости формулировку' if '30' in f['quote'] else '') for f in value['fragments']]))
     return value['source']
 
 

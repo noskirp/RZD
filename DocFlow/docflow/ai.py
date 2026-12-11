@@ -34,7 +34,7 @@ REVIEW=('Ты проверяешь правку технического тек�
 # Rules whose intent never justifies a literal change: drift there is rejected locally.
 STRICT_RULES = ('shorten', 'expand')
 _NUMBER = re.compile(r'(?:(?<!\w)(?<!\d\s)[+−-])?(?<!\w)\d+(?:[.,:/-]\d+)*(?:\s*%)?')
-_IDENTIFIER = re.compile(r'[A-ZА-ЯЁ][A-ZА-ЯЁ0-9_-]{1,}')
+_IDENTIFIER = re.compile(r'(?<![\w-])[A-ZА-ЯЁ][A-ZА-ЯЁ0-9_-]*[A-ZА-ЯЁ0-9](?![\w-])')
 _QUOTE = re.compile(r'«([^»]+)»')
 _REFERENCE = re.compile(r'(таблиц|рисун)\w*\s+(\d+(?:\.\d+)*)')
 
