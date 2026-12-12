@@ -27,6 +27,11 @@ class DocxEditorTests(TestCase):
             self.assertEqual(c.put(url+'/docx?revision=0',files={'file':('edited.docx',original.bytes())}).status_code,409)
             self.assertEqual(c.put(url+'/docx?revision=1',files={'file':('bad.docx',b'bad')}).status_code,400)
             self.assertEqual(c.get(url).json()['revision'],1)
+            # Any version is readable for preview without changing the current one.
+            self.assertNotIn('Редактор SuperDoc',text(Word(c.get(url+'/file?revision=0').content).body))
+            self.assertIn('Редактор SuperDoc',text(Word(c.get(url+'/file?revision=1').content).body))
+            self.assertEqual(c.get(url+'/file?revision=7').status_code,404)
+            self.assertEqual(c.get(url).json()['revision'],1)
             self.assertEqual(c.post(url+'/restore/0',json={'revision':1}).status_code,200)
             self.assertNotIn('Редактор SuperDoc',text(Word(c.get(url+'/file').content).body))
             c.cookies.clear()
@@ -53,3 +58,28 @@ class DocxEditorTests(TestCase):
             response=c.put('/api/docs/'+ident+'/editor/docx?revision=0',files={'file':('edited.docx',doc(SRC).bytes())})
             self.assertEqual(response.status_code,403,response.text)
             self.assertEqual(c.get('/api/docs/'+ident+'/editor').json()['revision'],0)
+
+
+class BrokenPartsTests(TestCase):
+    def test_broken_styles_or_numbering_is_a_clear_400_not_500(self):
+        import io, zipfile
+        def broken(part):
+            source, target = io.BytesIO(doc(SRC).bytes()), io.BytesIO()
+            with zipfile.ZipFile(source) as zin, zipfile.ZipFile(target, 'w') as zout:
+                names = [i.filename for i in zin.infolist()]
+                for item in zin.infolist():
+                    zout.writestr(item, b'<w:broken' if item.filename == part else zin.read(item))
+                if part not in names:
+                    zout.writestr(part, b'<w:broken')
+            return target.getvalue()
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), \
+                TestClient(app_factory(folder), raise_server_exceptions=False) as c:
+            for part in ('word/styles.xml', 'word/numbering.xml'):
+                response = c.post('/api/docs', files={'file': ('broken.docx', broken(part))})
+                self.assertEqual(response.status_code, 400, (part, response.text))
+                self.assertIn('повреждён', response.json()['detail'])
+            ident = c.post('/api/docs', files={'file': ('ok.docx', doc(SRC).bytes())}).json()['id']
+            url = '/api/docs/'+ident+'/editor'
+            c.get(url)
+            saved = c.put(url+'/docx?revision=0', files={'file': ('edited.docx', broken('word/styles.xml'))})
+            self.assertEqual(saved.status_code, 400, saved.text)

@@ -352,8 +352,14 @@ def update(req: Request, ident: str, data: Edit):
 
 
 @router.get('/api/docs/{ident}/editor/file')
-def download(req: Request, ident: str):
-    _, row = resolve(req,ident)
+def download(req: Request, ident: str, revision: int | None = Query(default=None, ge=0)):
+    store, row = resolve(req,ident)
+    if revision is not None and revision != row['revision']:
+        # An earlier version, read-only: the history list previews it before «Восстановить».
+        with store.db() as db:
+            row = db.execute('SELECT data FROM drafts WHERE doc_id=? AND revision=?',(ident,revision)).fetchone()
+        if not row:
+            raise HTTPException(404,'Версия не найдена.')
     return Response(bytes(row['data']),media_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                     headers={'Content-Disposition':'attachment; filename="edited.docx"'})
 

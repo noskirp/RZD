@@ -8,6 +8,7 @@ from threading import Thread
 import time
 from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from browser_support import launch, screenshot_path
 import uvicorn
 from playwright.sync_api import sync_playwright,expect
 from docflow.ai import Service
@@ -31,7 +32,7 @@ if __name__=='__main__':
                 if server.started:break
                 time.sleep(.01)
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+                browser=launch(p)
                 page=browser.new_page(viewport={'width':1400,'height':1000});errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 page.on('response',lambda response:errors.append(str(response.status)+' '+response.url) if response.status>=500 else None)
@@ -49,7 +50,7 @@ if __name__=='__main__':
                 expect(build).to_be_enabled(timeout=20000)
                 preview=dialog.locator('.orchestrator-preview')
                 expect(preview).to_contain_text(names[0]);expect(preview).not_to_contain_text(names[1]);expect(preview).not_to_contain_text(names[2])
-                page.screenshot(path=str(Path(__file__).resolve().parents[2]/'render_check/source-selection-fixed.png'),full_page=True)
+                page.screenshot(path=str(screenshot_path('source-selection-fixed.png')),full_page=True)
                 build.click()
                 page.wait_for_function("DocumentEditor.active?.superdoc?.activeEditor?.state.doc.textContent.includes('FIRST_SELECTED')",timeout=30000)
                 jobs=page.request.get(f'http://127.0.0.1:{port}/api/jobs').json()

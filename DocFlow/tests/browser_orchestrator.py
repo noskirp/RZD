@@ -9,6 +9,7 @@ from threading import Thread
 from unittest import mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from browser_support import launch, screenshot_path
 import uvicorn
 from playwright.sync_api import sync_playwright, expect
 from docflow.ai import Service
@@ -41,7 +42,7 @@ if __name__=='__main__':
                 time.sleep(.01)
             assert server.started,'Temporary server failed to start'
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+                browser=launch(p)
                 page=browser.new_page(viewport={'width':1400,'height':1000})
                 errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{port}')
@@ -74,7 +75,7 @@ if __name__=='__main__':
                 expect(dialog.locator('.orchestrator-preview')).to_contain_text('Перенести без изменений')
                 expect(dialog.locator('.orchestrator-preview')).to_contain_text('Преобразовать')
                 expect(dialog.locator('.orchestrator-preview')).to_contain_text('Упрости формулировку')
-                screenshot=Path(__file__).resolve().parents[2]/'render_check'/'docflow-fragment-routing.png'
+                screenshot=screenshot_path('docflow-fragment-routing.png')
                 page.screenshot(path=str(screenshot),full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
                 assert dialog.evaluate('(d)=>d.scrollWidth<=d.clientWidth+1'),'Dialog overflows on mobile'

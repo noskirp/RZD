@@ -84,3 +84,85 @@ class RetrievalTests(TestCase):
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM evidence_fts').fetchone()[0],0)
             finally:
                 store.close()
+
+
+class ChunkingTests(TestCase):
+    """Search quotes must be readable evidence: whole table rows, no bare headings, whole words."""
+    def table(self, rows):
+        from lxml import etree as E
+        from docflow.word import w
+        node = E.Element(w('tbl'))
+        for values in rows:
+            row = E.SubElement(node, w('tr'))
+            for value in values:
+                E.SubElement(row, w('tc')).append(paragraph(value))
+        return node
+
+    def test_table_rows_are_quotes_and_cells_keep_their_addresses(self):
+        from docflow.retrieval import windows
+        from docflow.orchestration_runs import select_evidence
+        from docflow.word import text
+        source = remake(SRC, [heading('Характеристики'), self.table([
+            ('Параметр', 'Значение', 'Единица'), ('Рабочая температура', 'от −10 до +35', '°C'), ('Масса', '', 'кг')])])
+        with mock.patch('docflow.embeddings.tokenizer', side_effect=ImportError):
+            chunks = list(windows(source, 'Паспорт.docx'))
+        self.assertEqual([c['quote'] for c in chunks], ['Рабочая температура | от −10 до +35 | °C', 'Масса | кг'])
+        self.assertIn('Параметр | Значение | Единица', chunks[0]['context'])
+        hits = [dict(c, id=str(i), doc_id='s', revision='r') for i, c in enumerate(chunks)]
+        cells = select_evidence({'s': source}, hits)
+        self.assertEqual([(e['row'], e['column'], e['quote']) for e in cells],
+                         [(1, 0, 'Рабочая температура'), (1, 1, 'от −10 до +35'), (1, 2, '°C'), (2, 0, 'Масса'), (2, 2, 'кг')])
+        table = source.body[1]
+        for e in cells:
+            self.assertEqual(text(table.findall(w_('tr'))[e['row']].findall(w_('tc'))[e['column']]), e['quote'])
+
+    def test_one_row_and_one_column_tables_are_not_lost(self):
+        from docflow.retrieval import windows
+        source = remake(SRC, [self.table([('Код', 'E17')]), self.table([('Первая строка',), ('Вторая строка',)])])
+        with mock.patch('docflow.embeddings.tokenizer', side_effect=ImportError):
+            quotes = [c['quote'] for c in windows(source)]
+        self.assertEqual(quotes, ['Код | E17', 'Первая строка', 'Вторая строка'])
+
+    def test_headings_are_context_not_quotes(self):
+        from docflow.retrieval import windows
+        source = remake(SRC, [heading('Обслуживание'), paragraph('Фильтр промывайте раз в месяц.')])
+        with mock.patch('docflow.embeddings.tokenizer', side_effect=ImportError):
+            chunks = list(windows(source, 'Паспорт.docx'))
+        self.assertEqual([c['quote'] for c in chunks], ['Фильтр промывайте раз в месяц.'])
+        self.assertIn('Обслуживание', chunks[0]['context'])
+
+    def test_windows_without_tokenizer_never_cut_words(self):
+        from docflow.retrieval import windows
+        words = [f'слово{i}' for i in range(1500)]
+        source = remake(SRC, [paragraph(' '.join(words))])
+        with mock.patch('docflow.embeddings.tokenizer', side_effect=ImportError):
+            chunks = list(windows(source))
+        self.assertGreater(len(chunks), 1)
+        for chunk in chunks:
+            self.assertRegex(chunk['quote'], r'^слово\d+')
+            self.assertRegex(chunk['quote'], r'слово\d+$')
+            self.assertTrue(set(chunk['quote'].split()) <= set(words))
+
+
+def w_(tag):
+    from docflow.word import w
+    return w(tag)
+
+
+
+class SubjectIsNotASearchWordTests(TestCase):
+    def test_lexical_search_does_not_match_on_subject_alone(self):
+        from docflow.retrieval import index,search
+        with tempfile.TemporaryDirectory() as path:
+            store=Storage(path,1,30)
+            source=remake(SRC,[heading('Назначение'),paragraph('Паспорт компрессора КП-30 для шиномонтажа.'),
+                               heading('Масло'),paragraph('Масло меняют каждые 400 ч.')])
+            try:
+                with mock.patch.object(store,'queue_index'):
+                    entry=store.add('alice','КП-30.docx',source.bytes())
+                with mock.patch('docflow.retrieval.vectors',side_effect=RuntimeError('offline')):
+                    index(store,entry['id'],source)
+                    quotes=[r['quote'] for r in search(store,'alice',[entry['id']],'КП-30 масло',subject='КП-30')['results']]
+                    self.assertTrue(quotes)
+                    self.assertFalse(any('шиномонтаж' in q for q in quotes),quotes)
+            finally: store.close()

@@ -8,10 +8,11 @@ import time
 from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
+from browser_support import launch, screenshot_path
 import uvicorn
 from playwright.sync_api import sync_playwright, expect
 from docflow.server import app_factory
-from docflow.word import Word, check_format, text, w
+from docflow.word import Word, check_house_format, text, w
 
 
 if __name__ == '__main__':
@@ -28,7 +29,7 @@ if __name__ == '__main__':
                     break
                 time.sleep(.01)
             with sync_playwright() as p:
-                browser = p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', headless=True)
+                browser = launch(p)
                 page = browser.new_page(viewport={'width': 1500, 'height': 1000})
                 # Section suggestions are independent of assembly and require embeddings.
                 page.route('**/api/matches', lambda route: route.fulfill(json={'statuses': {}, 'suggestions': [], 'source_suggestions': [], 'scores': []}))
@@ -48,13 +49,13 @@ if __name__ == '__main__':
                 expect(download).to_have_count(1)
                 ident = page.evaluate('DocumentEditor.active.docId')
                 assembled = Word(page.request.get(base + '/api/docs/' + ident + '/editor/file').body())
-                check_format(assembled)
+                check_house_format(assembled)
                 with page.expect_download() as downloaded:
                     download.click()
                 output = Path(folder) / 'download.docx'
                 downloaded.value.save_as(output)
                 exported = Word(output.read_bytes())
-                check_format(exported)
+                check_house_format(exported)
                 assert text(exported.body) == text(assembled.body)
                 for tag in ('tbl', 'drawing'):
                     assert len(list(exported.body.iter(w(tag)))) == len(list(assembled.body.iter(w(tag))))

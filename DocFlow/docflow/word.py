@@ -1,7 +1,7 @@
 """Read and assemble WordprocessingML while retaining the original template package."""
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from io import BytesIO
 import posixpath as path
 import re
@@ -44,6 +44,47 @@ def relfile(part):
 def resolve(part, target):
     return path.normpath(path.join(path.dirname(part), target)).lstrip('/')
 def matchcap(value, prefix): return bool(re.match(prefix+r'\s+[№#]?\s*\d',value,re.I))
+CAPTIONS = {kind: re.compile(r'^\s*'+kind+r'\s+[№#]?\s*(\d+)(?=\s*(?:[–—-]|$))', re.I) for kind in ('Таблица', 'Рисунок')}
+def renumber_captions(body):
+    """Number table and figure captions 1, 2, 3… in document order.
+
+    A merged document gets captions from several sources, each starting from «Таблица 1».
+    Only a real caption is touched: a table caption stands right above a table, a figure
+    caption right under a drawing. Section-style numbers («Таблица 2.1») are left alone.
+    Returns how many captions got a different number.
+    """
+    nodes = [n for n in body if n.tag in (w('p'), w('tbl'))]
+    def near(i, step):
+        i += step
+        while 0 <= i < len(nodes) and nodes[i].tag == w('p') and not text(nodes[i]) and not drawing(nodes[i]):
+            i += step
+        return nodes[i] if 0 <= i < len(nodes) else None
+    counts, changed = Counter(), 0
+    for i, p in enumerate(nodes):
+        if p.tag != w('p'):
+            continue
+        runs = list(p.iter(w('t')))
+        raw = ''.join(t.text or '' for t in runs)
+        for kind, pattern in CAPTIONS.items():
+            m = pattern.match(raw)
+            if not m:
+                continue
+            other = near(i, 1) if kind == 'Таблица' else near(i, -1)
+            if other is None or (other.tag != w('tbl') if kind == 'Таблица' else not drawing(other)):
+                continue
+            counts[kind] += 1
+            if m.group(1) == str(counts[kind]):
+                continue
+            changed += 1
+            start, end, new, pos = m.start(1), m.end(1), str(counts[kind]), 0
+            for t in runs:
+                value = t.text or ''
+                lo, hi = max(start-pos, 0), min(end-pos, len(value))
+                if lo < hi:
+                    t.text = value[:lo]+new+value[hi:]
+                    new = ''
+                pos += len(value)
+    return changed
 def style_id(p):
     return val(p.find('w:pPr/w:pStyle', NS))
 def toc_style(name):
@@ -53,6 +94,8 @@ def toc_style(name):
 class Item:
     kind: str
     value: object
+    node: object = field(default=None, compare=False, repr=False)    # source paragraph of a text Item
+    origin: object = field(default=None, compare=False, repr=False)  # the source Item a planned Item stands for
 
 class Word:
     def __init__(self,data):
@@ -71,10 +114,14 @@ class Word:
                 raise ValueError('Не найдено основное содержимое Word.')
         except (KeyError,BadZipFile,E.XMLSyntaxError,RuntimeError) as exc:
             raise ValueError('Файл повреждён или не является DOCX.') from exc
-        self.styles = xml(self.parts.get('word/styles.xml', dump(E.Element(w('styles')))))
+        # Styles and numbering are parsed right away: a broken part is the user's file, not a server error.
+        try:
+            self.styles = xml(self.parts.get('word/styles.xml', dump(E.Element(w('styles')))))
+            self.num = xml(self.parts.get('word/numbering.xml', dump(E.Element(w('numbering')))))
+        except E.XMLSyntaxError as exc:
+            raise ValueError('Файл повреждён: не читаются стили или нумерация Word.') from exc
         self.sid = {s.get(w('styleId')): s for s in self.styles.findall(w('style'))}
         self.default = next((s for s, e in self.sid.items() if e.get(w('type')) == 'paragraph' and e.get(w('default')) == '1'), None)
-        self.num = xml(self.parts.get('word/numbering.xml', dump(E.Element(w('numbering')))))
         self.nums = {val(n, 'numId'): n for n in self.num.findall(w('num'))}
         self.abstracts = {val(n, 'abstractNumId'): n for n in self.num.findall(w('abstractNum'))}
         self.nodes = list(self.body)
@@ -236,17 +283,19 @@ class Word:
             marker = '^(?:[•●▪–—-]|\\d{1,3}[.)])\\s+'
             if listed or re.match(marker, t):
                 t = '– ' + re.sub(marker, '', t)
-            out.append(Item('text', t))
+            out.append(Item('text', t, node=p))
         return out
 
     def anchor(self,idx):
         h = self.headers[idx]
         end = self.headers[idx + 1]['pos'] if idx + 1 < len(self.headers) else len(self.nodes)
         anchor = self.nodes[h['pos']]
-        for e in self.nodes[h['pos']+1:end]:
-            if e.tag == w('tbl') or (e.tag == w('p') and (text(e) or drawing(e))):
-                anchor = e
-            elif e.tag==w('sdt') and (text(e) or drawing(e)): anchor=e
+        content = [e for e in self.nodes[h['pos']+1:end]
+                   if (e.tag in (w('tbl'), w('sdt')) or e.tag == w('p')) and (text(e) or drawing(e))]
+        while content and signature(content[-1]):
+            content.pop()  # Inserted text goes above a closing signature, not under it.
+        if content:
+            anchor = content[-1]
         # A section break belongs to its closing paragraph. Move just the break
         # onto a following paragraph so the inserted text stays in that section.
         if anchor.tag == w('p'):
@@ -307,6 +356,16 @@ def paragraph(value):
         E.SubElement(r, w('t'), {'{http://www.w3.org/XML/1998/namespace}space': 'preserve'}).text = line
     return p
 
+def signature(node):
+    """A closing signature line or block: «Главный конструктор ____ И. И. Иванов», СОГЛАСОВАНО table."""
+    value = text(node)
+    if node.tag == w('tbl'):
+        return key(next((text(c) for c in node.iter(w('tc')) if text(c)), '')) in SIG
+    if key(value) in SIG:
+        return True
+    return node.tag == w('p') and bool(re.search(r'_{4,}', value)) and len(value) < 160
+
+
 def formatted_paragraphs(target):
     """Body text and captions; retain table, drawing and TOC layout."""
     for p in target.body.iter(w('p')):
@@ -361,8 +420,8 @@ def finalize(target):
             target.parts[name] = dump(root)
 
 
-def check_format(target):
-    """Stop publication when a body paragraph violates the agreed house format."""
+def check_house_format(target):
+    """Raise when an exported body paragraph lost the house fonts, spacing or alignment."""
     template = paragraph('')
     for p in formatted_paragraphs(target):
         properties = [(p.find('w:pPr/w:' + tag, NS), template.find('w:pPr/w:' + tag, NS))
@@ -371,6 +430,34 @@ def check_format(target):
                           for run in p.iter(w('r')) for tag in ('rFonts', 'sz', 'szCs'))
         if any(actual is None or actual.attrib != expected.attrib for actual, expected in properties):
             raise ValueError('Не пройдена проверка оформления DOCX: ' + text(p)[:80])
+
+
+EMPHASIS = ('b', 'i', 'u', 'strike', 'caps', 'vertAlign', 'hyperlink')
+
+
+def emphasis(nodes):
+    """Visible inline formatting of nodes: bold, italics, underline, sub/superscript, links."""
+    found = Counter()
+    for node in nodes:
+        for e in node.iter(*(w(t) for t in EMPHASIS)):
+            if e.get(w('val')) in ('0', 'false', 'none'):
+                continue
+            found[(E.QName(e).localname, e.get(w('val')) or '', text(e.getparent()) if e.tag == w('hyperlink') else '')] += 1
+    return found
+
+
+def check_format(pairs):
+    """Compare inline formatting of objects moved verbatim with their sources.
+
+    pairs: (title, source nodes, output nodes). finalize sets only fonts, sizes, spacing and
+    alignment, so bold, italics, sub/superscript and hyperlinks must survive the transfer."""
+    warnings = []
+    for title, source, output in pairs:
+        lost = emphasis(source)-emphasis(output)
+        if lost:
+            names = sorted({key[0] for key in lost})
+            warnings.append(title+' · Потеряно оформление при переносе: '+', '.join(names)+' · '+' '.join(text(n) for n in source)[:80])
+    return warnings
 
 class Importer:
     """Copy object graphs, image relationships and styles into a separate DOCX."""

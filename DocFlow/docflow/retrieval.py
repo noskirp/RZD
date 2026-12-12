@@ -67,28 +67,47 @@ def windows(doc, name=''):
         title=' '.join([name,*[h['text'] for h in hierarchy]])
         if node.tag==w('tbl'):
             yield from flush()
-            rows=node.findall(w('tr'))
-            for ri,row in enumerate(rows):
-                cells=row.findall(w('tc'))
-                for ci,cell in enumerate(cells):
-                    quote=text(cell)
-                    headers=rows[0].findall(w('tc')) if rows else []
-                    col=text(headers[ci]) if ci<len(headers) else ''
-                    context=' '.join((title,' | '.join(text(cell) for cell in cells),col))
-                    if quote.strip():
-                        for start,end in embeddings.token_windows(quote):
-                            address=dict(head=heading,item=pos,row=ri,column=ci,start=start,end=end,quote=quote[start:end])
-                            yield dict(head=heading,item=pos,start=start,end=end,quote=quote[start:end],
-                                       context=context+' [строка '+str(ri)+', столбец '+str(ci)+']',addresses=[address])
+            yield from table_windows(node,pos,heading,title)
         elif node.tag==w('p'):
             value=text(node)
-            if value.strip():
+            # A heading is already the context of every quote under it; alone it is not evidence.
+            if value.strip() and pos not in positions:
                 paragraphs.append((pos,value))
-            if pos in positions:
-                yield from flush()
         else:
             yield from flush()
     yield from flush()
+
+
+SEPARATOR=' | '
+
+
+def table_windows(node,pos,heading,title):
+    """One quote per table row: a lone cell ("9", "°C") is not evidence.
+
+    The header row names the columns in the context of every other row and is not a quote of its
+    own, unless the table has no other rows. Every cell keeps its own address."""
+    rows=[[text(cell) for cell in row.findall(w('tc'))] for row in node.findall(w('tr'))]
+    header=rows[0] if len(rows)>1 and len(rows[0])>1 else []
+    context=' '.join([title,SEPARATOR.join(v for v in header if v.strip())]).strip()
+    for ri,cells in enumerate(rows):
+        if header and ri==0:
+            continue
+        filled=[(ci,value) for ci,value in enumerate(cells) if value.strip()]
+        if not filled:
+            continue
+        quote=SEPARATOR.join(value for _,value in filled)
+        if len(filled)>1 and len(list(embeddings.token_windows(quote)))==1:
+            addresses=[dict(head=heading,item=pos,row=ri,column=ci,start=0,end=len(value),quote=value) for ci,value in filled]
+            first=addresses[0]
+            yield dict(head=heading,item=pos,start=0,end=first['end'],quote=quote,
+                       context=context+' [строка '+str(ri)+', столбец '+str(first['column'])+']',addresses=addresses)
+            continue
+        # A cell too long for one window is cited in windows of its own.
+        for ci,value in filled:
+            for start,end in embeddings.token_windows(value):
+                address=dict(head=heading,item=pos,row=ri,column=ci,start=start,end=end,quote=value[start:end])
+                yield dict(head=heading,item=pos,start=start,end=end,quote=value[start:end],
+                           context=context+' [строка '+str(ri)+', столбец '+str(ci)+']',addresses=[address])
 
 
 def ready(store,ident,revision=None):
@@ -205,7 +224,11 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
             spans=db.execute('SELECT addresses FROM evidence_spans WHERE id=?',(row['id'],)).fetchone()
             if spans:
                 row['addresses']=json.loads(spans['addresses'])
-        words=list(dict.fromkeys(terms(query)))[:80]
+        words=list(dict.fromkeys(terms(query)))
+        # The subject is a filter (applies_to below), not a search word: OR-ed into the full-text
+        # query it matches every passage that merely names the product.
+        topical=[t for t in words if t not in set(terms(subject))] if subject else words
+        words=(topical or words)[:80]
         match=' OR '.join('"'+s.replace('"','""')+'"' for s in words)
         lexical=[r['id'] for r in db.execute(
             'SELECT id FROM evidence_fts WHERE evidence_fts MATCH ? AND id IN (SELECT id FROM evidence WHERE '+conditions+') ORDER BY bm25(evidence_fts) LIMIT 100',

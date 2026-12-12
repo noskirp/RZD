@@ -2,7 +2,7 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from threading import Condition
 from .ai import Service, reviewed, ReviewRejected
-from .word import Item, Importer, paragraph, finalize, check_format, text as word_text
+from .word import Item, Importer, paragraph, finalize, check_format, check_house_format, text as word_text
 
 RULES = {'direct': 'Прямой перенос', 'shorten': 'Сократить', 'expand': 'Развернуть', 'custom': 'Преобразовать'}
 
@@ -34,12 +34,17 @@ def plan(items,link):
     out = []
     def flush():
         if link['rule'] == 'direct':
-            out.extend((Item('direct', p) for p in texts))
-        else: out.extend(Item('rewrite',s) for s in batches(texts))
+            for value, item in texts:
+                if item.node is not None and word_text(item.node) == value:
+                    # The paragraph moves as a node: bold, sub/superscript and hyperlinks survive.
+                    out.append(Item('paragraph', [item.node], origin=item))
+                else:
+                    out.append(Item('direct', value))
+        else: out.extend(Item('rewrite',s) for s in batches([value for value, _ in texts]))
         texts.clear()
     for item in items:
         if item.kind == 'text':
-            texts.append(item.value)
+            texts.append((item.value, item))
         elif link['tables' if item.kind=='table' else 'figures']:
             flush()
             out.append(item)
@@ -74,6 +79,7 @@ def build(sources,target,links,service,progress=lambda *args:None):
     warnings = []
     audit = []
     emitted = []
+    moved = []  # (title, source nodes, output nodes) of verbatim objects, for check_format
     anchors = {}
     source_cursors = {}
     fragment_index = 0
@@ -131,8 +137,9 @@ def build(sources,target,links,service,progress=lambda *args:None):
             if not items:
                 warnings.append('Пустой перенос: ' + title)
             for item in items:
-                if item.kind in ('table','figure'):
+                if item.kind in ('table','figure','paragraph'):
                     nodes = [objects.object(src, e) for e in item.value]
+                    moved.append((title, item.value, nodes))
                     record = dict(fragment_id=fragment_index,source_id=link['source'],
                                   source_heading=src.headers[h]['text'],
                                   target_heading=target.headers[dest]['text'],target=dest,
@@ -141,8 +148,9 @@ def build(sources,target,links,service,progress=lambda *args:None):
                                   output_sha256=hashlib.sha256(' '.join(word_text(e) for e in nodes).encode()).hexdigest(),
                                   length_ratio=1.0,checks=[],
                                   evidence=[dict(source_id=link['source'],head=h,
-                                                 item=src.groups[h].index(item),
-                                                 quote=' '.join(word_text(e) for e in item.value))])
+                                                 item=src.groups[h].index(item.origin or item),
+                                                 quote=(quote:=' '.join(word_text(e) for e in item.value)),
+                                                 start=0,end=len(quote))])
                     audit.append(record)
                     fragment_index += 1
                 else:
@@ -193,7 +201,8 @@ def build(sources,target,links,service,progress=lambda *args:None):
         pool.shutdown(wait=True, cancel_futures=True)
     objects.finish()
     finalize(target)
-    check_format(target)
+    check_house_format(target)  # Safety net: nothing is published if finalize missed a paragraph.
+    warnings.extend(check_format(moved))
     for record, nodes in emitted:
         record['output_blocks'] = [str(target.body.index(node)) for node in nodes]
     return (target.bytes(), warnings, audit)
