@@ -39,6 +39,7 @@ def heading(t,style='Heading1'):
     p[0].insert(0, E.Element(w('pStyle'), {w('val'): style}))
     return p
 
+@mock.patch('docflow.checks.QUALITY_CHECKS_ENABLED', True)
 class WordCases(TestCase):
     def test_build_formats_existing_text_and_imported_captions(self):
         def unformatted(value):
@@ -75,6 +76,45 @@ class WordCases(TestCase):
         target.body[1].find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
         with mock.patch('docflow.pipeline.finalize'), self.assertRaisesRegex(ValueError, 'оформлен'):
             build({}, target, [], Service())
+
+    def test_format_check_is_independent_of_paragraph_generator(self):
+        from docflow.word import check_format
+        target = remake(TEMPLATE, [paragraph('Текст')])
+        broken_template = paragraph('')
+        broken_template.find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
+        target.body[0].find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
+        with mock.patch('docflow.word.paragraph', return_value=broken_template):
+            with self.assertRaisesRegex(ValueError, 'sz.*28.*40'):
+                check_format(target)
+
+    def test_format_check_rejects_each_broken_property_without_changing_document(self):
+        from docflow.word import check_format
+        cases = [('pPr/spacing', 'line', '240'), ('pPr/spacing', 'lineRule', 'auto'),
+                 ('pPr/spacing', 'after', '120'), ('pPr/ind', 'firstLine', '0'),
+                 ('pPr/ind', 'left', '100'), ('pPr/jc', 'val', 'left'),
+                 ('r/rPr/rFonts', 'ascii', 'Arial'), ('r/rPr/rFonts', 'hAnsi', 'Arial'),
+                 ('r/rPr/sz', 'val', '40'), ('r/rPr/szCs', 'val', '40')]
+        for path, attribute, value in cases:
+            for missing in (False, True):
+                with self.subTest(path=path, attribute=attribute, missing=missing):
+                    target = remake(TEMPLATE, [heading('Раздел'), paragraph('Текст с ошибкой')])
+                    node = target.body[1].find('/'.join('w:'+tag for tag in path.split('/')), NS)
+                    if missing:
+                        node.getparent().remove(node)
+                    else:
+                        node.set(w(attribute), value)
+                    before = Word(target.bytes()).parts
+                    with self.assertRaisesRegex(ValueError, 'Текст с ошибкой'):
+                        check_format(target)
+                    self.assertEqual(Word(target.bytes()).parts, before)
+
+    def test_build_checks_serialized_document(self):
+        target = remake(TEMPLATE, [heading('Раздел'), paragraph('Текст')])
+        damaged = remake(TEMPLATE, [heading('Раздел'), paragraph('Текст')])
+        damaged.body[1].find('w:r/w:rPr/w:sz', NS).set(w('val'), '40')
+        with mock.patch.object(target, 'bytes', return_value=damaged.bytes()):
+            with self.assertRaisesRegex(ValueError, 'оформлен'):
+                build({}, target, [], Service())
 
     def test_final_format_applies_to_headings_and_normalizes_dashes(self):
         h = heading('Раздел — проверка')
@@ -218,6 +258,7 @@ class WordCases(TestCase):
         with self.assertRaisesRegex(ValueError, 'DOCX'):
             Word(b'wrong')
 
+@mock.patch('docflow.checks.QUALITY_CHECKS_ENABLED', True)
 class LlmCases(TestCase):
     def test_reviewer_receives_exact_generation_context(self):
         from docflow.ai import SYSTEM
@@ -434,6 +475,7 @@ class TransportCases(TestCase):
                 with self.assertRaisesRegex(ValueError, str(status)):
                     Service(url, 'test-model').models()
                 self.assertEqual(len(seen), 1)
+    @mock.patch('docflow.checks.QUALITY_CHECKS_ENABLED', True)
     def test_http_rewrite_and_verdict(self):
         with endpoint([completion('Редактор загрузит DOCX.'),completion('{"ok":true,"issues":[]}')]) as (url,seen):
             svc = Service(url, 'test-model')

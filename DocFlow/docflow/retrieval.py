@@ -4,6 +4,7 @@ import json
 import math
 import re
 from . import embeddings
+from . import checks
 from .word import w, text, dump, MAIN, Word
 
 
@@ -162,6 +163,33 @@ def document_label(name):
     return re.sub(r'\.(?:docx|dotx|docm|dotm)$','',name or '',flags=re.I).replace('_',' ')
 
 
+def search_vectors(store, owner, ids, queries, revisions, limit=30):
+    """Rank indexed child windows and retain their parent document and section."""
+    if not ids or len(ids) > 100 or not queries or any(not q.strip() or len(q) > 5000 for q in queries):
+        raise ValueError('Укажите документы и поисковые запросы.')
+    with store.db() as db:
+        rows = []
+        for ident in ids:
+            store.doc(db, owner, ident)
+            revision = revisions.get(ident)
+            version = db.execute('SELECT model FROM evidence_versions WHERE doc_id=? AND revision=?', (ident, revision)).fetchone()
+            if not version or version['model'] != embeddings.MODEL_VERSION:
+                raise ValueError('Векторный индекс исходника недоступен. Проверьте индексацию и локальную модель.')
+            rows.extend(dict(r) for r in db.execute('''SELECT e.* FROM evidence e JOIN evidence_members m
+                ON m.id=e.id AND m.doc_id=e.doc_id AND m.revision=e.revision AND m.model=e.model
+                WHERE e.doc_id=? AND e.revision=? AND e.model=? AND e.vector IS NOT NULL''',
+                (ident, revision, embeddings.MODEL_VERSION)))
+    query_vectors = vectors(queries, query=True)
+    hits = []
+    for row in rows:
+        vector = json.loads(row.pop('vector'))
+        scores = [sum(a*b for a,b in zip(query,vector)) for query in query_vectors if len(query) == len(vector)]
+        if scores and math.isfinite(max(scores)):
+            hits.append(dict(row, score=max(scores)))
+    hits.sort(key=lambda hit: (-hit['score'], hit['id']))
+    return hits[:max(1,min(100,limit))]
+
+
 def applies_to(subject,content,document=''):
     """Does a fragment belong to the product?
 
@@ -211,7 +239,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
             'SELECT id FROM evidence_fts WHERE evidence_fts MATCH ? AND id IN (SELECT id FROM evidence WHERE '+conditions+') ORDER BY bm25(evidence_fts) LIMIT 100',
             [match,*values])] if match else []
     scopes={}
-    if subject:
+    if subject and checks.QUALITY_CHECKS_ENABLED:
         def fragment_scope(row):
             name=names.get(row['doc_id'],'')
             context=row['context'][len(name):] if name and row['context'].startswith(name) else row['context']
@@ -250,7 +278,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
     for row in rows:
         if row['id'] not in scores:
             continue
-        if subject and not applies_to(subject,fragment_scope(row),scopes[row['doc_id']]):
+        if checks.QUALITY_CHECKS_ENABLED and subject and not applies_to(subject,fragment_scope(row),scopes[row['doc_id']]):
             continue
         row.pop('vector')
         row['score']=scores[row['id']]
@@ -265,7 +293,7 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
             shared=sum(max(0,min(a['end'],b['end'])-max(a['start'],b['start'])) for a in left for b in right
                        if (a['item'],a.get('row'),a.get('column'))==(b['item'],b.get('row'),b.get('column')))
             return shared>=.6*max(1,min(sum(a['end']-a['start'] for a in left),sum(b['end']-b['start'] for b in right)))
-        if not any(redundant(p) for p in distinct):
+        if not checks.QUALITY_CHECKS_ENABLED or not any(redundant(p) for p in distinct):
             distinct.append(row)
         if len(distinct)>=max(1,min(30,limit)):
             break

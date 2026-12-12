@@ -214,3 +214,48 @@ body.document-mode .mobile-source-toggle { display:inline-flex; min-width:32px; 
 .superdoc-editor .document-controls strong { color:#b0202b; font-size:14px; }
 .superdoc-editor .document-controls button { font-size:12px; padding:7px 10px; }
 @media (max-width:700px) { .superdoc-editor .document-controls { gap:5px; padding:7px; } .superdoc-editor .document-controls [role=status] { width:100%; } .superdoc-editor .selection-sources { position:absolute; inset:50% 0 0; max-width:none; z-index:20; } }
+
+ .plan-request { display:flex; align-items:stretch; gap:0; flex:1 1 400px; max-width:620px; border:2px solid var(--accent); border-radius:8px; overflow:hidden; background:#fff; }
+.plan-request:focus-within { outline:3px solid #e8b6b9; outline-offset:2px; }
+.plan-request input { flex:1; min-width:0; width:100%; padding:12px 14px; border:0; outline:0; background:#fff8f8; font-size:15px; }
+.editor-controls .plan-request button { border:0; border-radius:0; padding:10px 16px; background:var(--accent); color:#fff; font-weight:600; }
+.editor-controls .plan-request button:hover:enabled { background:#8e1e25; }
+@media (max-width:700px) { .plan-request { flex-basis:100%; max-width:none; } }
+
+/* Keep the request and its actions together as the workspace narrows. */
+body.document-mode .toolbar { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:16px; }
+body.document-mode .tools { align-self:center; }
+body.document-mode .editor-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; align-items:start; min-width:0; }
+body.document-mode .plan-request { grid-column:1; grid-row:1; width:100%; max-width:none; box-sizing:border-box; }
+body.document-mode .build-hint { grid-column:1 / -1; grid-row:2; max-width:none; font-size:12px; }
+@media (min-width:651px) {
+  body.document-mode .board { grid-template-columns:minmax(270px,28%) minmax(0,1fr); }
+  body.document-mode.sources-collapsed .board { grid-template-columns:48px minmax(0,1fr); }
+}
+@media (max-width:850px) {
+  body.document-mode .toolbar { grid-template-columns:minmax(0,1fr); gap:10px; }
+  body.document-mode .editor-controls { grid-row:1; }
+}
+@media (max-width:500px) {
+  body.document-mode .editor-controls { grid-template-columns:minmax(0,1fr); }
+  body.document-mode .build-hint { grid-row:3; }
+}
+
+.document-actions { display:flex; align-items:center; gap:5px; margin-left:auto; }
+.document-actions .small { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.document-actions .small .ic { width:16px; height:16px; }
+@media (max-width:500px) { body.document-mode .dst-head { height:auto; min-height:50px; flex-wrap:wrap; gap:6px; } .document-actions { flex-wrap:wrap; } }
+
+body.document-mode .tools button { min-height:46px; }
+body.document-mode .tools { align-self:start; }
+body.document-mode .editor-controls { grid-template-columns:minmax(0,1fr); }
+body.document-mode .plan-request { min-height:46px; }
+body.document-mode .plan-request button { min-width:140px; }
+body.document-mode .build-hint { grid-column:1; grid-row:2; }
+
+.editor-controls .plan-request button:disabled { background:#e8c9cb; color:#72474a; }
+
+.superdoc-editor .document-controls { justify-content:flex-start; }
+
+#documentVersion select { width:auto; padding:7px; }
+.document-actions { flex-wrap:wrap; }

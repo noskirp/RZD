@@ -1,8 +1,9 @@
 import hashlib
+from . import checks
 from concurrent.futures import ThreadPoolExecutor
 from threading import Condition
 from .ai import Service, reviewed, ReviewRejected
-from .word import Item, Importer, paragraph, finalize, check_format, text as word_text
+from .word import Word, Item, Importer, paragraph, finalize, check_format, text as word_text
 
 RULES = {'direct': 'Прямой перенос', 'shorten': 'Сократить', 'expand': 'Развернуть', 'custom': 'Преобразовать'}
 
@@ -164,13 +165,13 @@ def build(sources,target,links,service,progress=lambda *args:None):
                         result = str(result)
                         warnings.extend(title + ' · ' + note for note in notes)
                     ratio = len(result) / max(1, len(original))
-                    if (rule=='shorten' and not .35<=ratio<=.7) or (rule=='expand' and not 1.5<=ratio<=2):
+                    if checks.QUALITY_CHECKS_ENABLED and ((rule=='shorten' and not .35<=ratio<=.7) or (rule=='expand' and not 1.5<=ratio<=2)):
                         warnings.append(f'{title}: отношение длин {ratio:.2f}, вне целевого диапазона.')
                     nodes = [paragraph(s) for s in result.splitlines() if s.strip()] if rule != 'direct' else [paragraph(result)]
-                    record = {'source_id':link['source'],'source_heading':src.headers[h]['text'],'target_heading':target.headers[dest]['text'],'rule':rule,'source_sha256':hashlib.sha256(original.encode()).hexdigest(),'output_sha256':hashlib.sha256(result.encode()).hexdigest(),'length_ratio':round(ratio,3),'checks':['review_warning' if rejected else 'semantic_review'] if rule!='direct' else []}
+                    record = {'source_id':link['source'],'source_heading':src.headers[h]['text'],'target_heading':target.headers[dest]['text'],'rule':rule,'source_sha256':hashlib.sha256(original.encode()).hexdigest(),'output_sha256':hashlib.sha256(result.encode()).hexdigest(),'length_ratio':round(ratio,3),'checks':['review_warning' if rejected else 'semantic_review'] if checks.QUALITY_CHECKS_ENABLED and rule!='direct' else []}
                     cursors = source_cursors.setdefault((link['source'], h, dest), {})
                     record.update(fragment_id=fragment_index, target=dest, text=result,
-                                  status='rejected' if rejected else 'direct' if rule == 'direct' else 'reviewed',
+                                  status='rejected' if rejected else 'direct' if rule == 'direct' else 'reviewed' if checks.QUALITY_CHECKS_ENABLED else 'generated',
                                   evidence=evidence_for(link['source'], h, original, src.groups[h], cursors))
                     if rejected:
                         record['candidate'] = candidate
@@ -193,7 +194,9 @@ def build(sources,target,links,service,progress=lambda *args:None):
         pool.shutdown(wait=True, cancel_futures=True)
     objects.finish()
     finalize(target)
-    check_format(target)
+    output = target.bytes()
+    if checks.QUALITY_CHECKS_ENABLED:
+        check_format(Word(output))
     for record, nodes in emitted:
         record['output_blocks'] = [str(target.body.index(node)) for node in nodes]
-    return (target.bytes(), warnings, audit)
+    return (output, warnings, audit)

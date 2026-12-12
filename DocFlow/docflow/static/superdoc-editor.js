@@ -10,17 +10,16 @@ window.DocumentEditor = (() => {
   function create(doc,options){
     const root=el('section');root.className='document-editor superdoc-editor';root.setAttribute('aria-busy','true');
     const controls=el('div');controls.className='document-controls';
-    const brand=el('strong','SuperDoc'),save=el('button','Сохранить'),download=el('button','Скачать DOCX');
     const status=el('span','Открытие DOCX…');status.setAttribute('role','status');
     const history=el('select');history.setAttribute('aria-label','История документа');
-    const restore=el('button','Восстановить'),search=el('button','Найти в исходниках'),origins=el('button','Источники документа');
+    const search=el('button','Найти в исходниках'),origins=el('button','Источники документа');
     const toolbar=el('div');toolbar.id='superdoc-toolbar-'+(++serial);toolbar.className='superdoc-toolbar';
     const work=el('div');work.className='superdoc-work';
     const canvas=el('div');canvas.id='superdoc-canvas-'+serial;canvas.className='superdoc-canvas';
     const drawer=el('aside');drawer.className='selection-sources';drawer.hidden=true;
-    controls.append(brand,save,download,search,origins,status,history,restore);work.append(canvas,drawer);root.append(controls,toolbar,work);
+    controls.append(search,origins,status);work.append(canvas,drawer);root.append(controls,toolbar,work);
     let sd,state,dirty=false,mutation=0,pending,ready=false;
-    const instance={root,options,ready:null,isDirty:()=>dirty||Boolean(pending),flush,get superdoc(){return sd;}};
+    const instance={root,options,history,ready:null,isDirty:()=>dirty||Boolean(pending),flush,download,get superdoc(){return sd;}};
     const setStatus=(value,error=false)=>{status.textContent=value;status.classList.toggle('save-error',error);};
     function refreshHistory(){history.replaceChildren();for(const version of state.history){const option=el('option','Версия '+version.revision);option.value=version.revision;history.append(option);}}
     function changed(){
@@ -38,23 +37,25 @@ window.DocumentEditor = (() => {
           const form=new FormData();form.append('file',blob,doc.name||'document.docx');
           const result=await json('/api/docs/'+doc.id+'/editor/docx?revision='+state.revision,{method:'PUT',body:form});
           state.revision=result.revision;state.history.unshift({revision:result.revision});dirty=version!==mutation;
-          refreshHistory();setStatus(dirty?'Есть изменения…':'Сохранено · версия '+state.revision);instance.options.onSaved?.(result);
+          refreshHistory();setStatus(dirty?'Есть изменения…':'Сохранено');instance.options.onSaved?.(result);
       })();
       try{await pending;}catch(error){setStatus(error.message,true);throw error;}finally{pending=null;}
     }
-    save.onclick=()=>flush().catch(()=>{});
-    download.onclick=async()=>{
+    async function download(){
       try{await instance.ready;await sd.export({exportType:['docx'],exportedName:(doc.name||'Документ').replace(/\.docx$/i,'')});}
       catch(error){setStatus(error.message,true);}
-    };
-    restore.onclick=async()=>{
+    }
+    history.onchange=async()=>{
+      const revision=history.value;
+      if(revision===String(state.revision))return;
+      history.disabled=true;
       try{
         if(instance.isDirty())throw Error('Перед восстановлением нажмите «Сохранить».');
-        const revision=history.value;
         const result=await json('/api/docs/'+doc.id+'/editor/restore/'+revision,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision})});
         const parent=root.parentNode;sd.destroy();root.remove();instances.delete(doc.id);active=null;instance.options.onSaved?.(result);
         if(parent)await api.show(doc,parent,instance.options);
-      }catch(error){setStatus(error.message,true);}
+      }catch(error){history.value=String(state.revision);setStatus(error.message,true);}
+      finally{history.disabled=window.WorkspaceUI?.canEdit===false;}
     };
     function panel(title){
       drawer.hidden=false;drawer.replaceChildren();const close=el('button','Закрыть');close.onclick=()=>drawer.hidden=true;
@@ -109,8 +110,8 @@ window.DocumentEditor = (() => {
           onException:({error})=>{if(!ready)reject(error instanceof Error?error:Error(String(error)));else setStatus(String(error),true);}
         });
       });
-      ready=true;root.removeAttribute('aria-busy');setStatus('Версия '+state.revision);
-      if(window.WorkspaceUI?.canEdit===false){save.disabled=true;restore.disabled=true;}
+      ready=true;root.removeAttribute('aria-busy');setStatus('');
+      if(window.WorkspaceUI?.canEdit===false)history.disabled=true;
     })();
     instance.ready.catch(error=>{setStatus(error.message,true);root.removeAttribute('aria-busy');});return instance;
   }
@@ -118,12 +119,12 @@ window.DocumentEditor = (() => {
     async show(doc,parent,options={}){
       let instance=instances.get(doc.id);
       if(!instance){instance=create(doc,options);instance.docId=doc.id;instances.set(doc.id,instance);}
-      instance.options=options;active=instance;parent.append(instance.root);await instance.ready;
+      instance.options=options;active=instance;parent.append(instance.root);document.getElementById('documentVersion').replaceChildren(instance.history);await instance.ready;
     },
     async flush(){
       if([...instances.values()].some(instance=>instance.isDirty()))throw Error('Есть несохранённые изменения. Нажмите «Сохранить» в документе перед продолжением.');
     },
-    hide(){},get active(){return active;}
+    hide(){document.getElementById('documentVersion').replaceChildren();active=null;},get active(){return active;}
   };
   window.addEventListener('beforeunload',event=>{if([...instances.values()].some(instance=>instance.isDirty())){event.preventDefault();event.returnValue='';}});
   return api;

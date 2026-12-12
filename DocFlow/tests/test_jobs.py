@@ -37,10 +37,9 @@ class Acceptance(unittest.TestCase):
                 return state
             time.sleep(0.02)
         self.fail('Истёк срок ожидания тестового задания.')
-    def test_live_http_pipeline_and_fail_closed(self):
+    def test_live_http_pipeline_keeps_generated_text_without_review(self):
         rewrite='Редактор загрузит файлы DOCX в порядке переноса. Каждый раздел будет начинаться с абзаца со стилем заголовка. Редактор выберет итоговый шаблон. Существующий текст под целевым заголовком сохранится.'
-        verdict = json.dumps({'ok': True, 'issues': []})
-        with TemporaryDirectory() as tmp,TestClient(app_factory(tmp)) as c,endpoint([completion(rewrite),completion(verdict),completion(rewrite+' Срок 20 минут.'), completion(json.dumps({'ok': False, 'issues': ['Добавлено 20 минут']}))]) as (url,requests):
+        with TemporaryDirectory() as tmp,TestClient(app_factory(tmp)) as c,endpoint([completion(rewrite), completion(rewrite+' Срок 20 минут.')]) as (url,requests):
             c.get('/api/config')
             d = c.post('/api/demo').json()
             s = d['sources'][0]['id']
@@ -54,16 +53,16 @@ class Acceptance(unittest.TestCase):
             bad = c.post('/api/jobs', json=form).json()['id']
             failed = self.wait_job(c, bad)
             self.assertEqual(failed['status'], 'done')
-            self.assertTrue(any('20 минут' in warning for warning in failed['warnings']))
+            self.assertFalse(failed['warnings'])
             self.assertEqual(c.get(f'/api/jobs/{bad}/file').status_code, 200)
+            self.assertIn('20 минут', str(Word(c.get(f'/api/jobs/{bad}/file').content).groups))
             self.assertTrue((Path(tmp) / (bad + '.out')).exists())
-            self.assertEqual(failed['rejected'], 1)
+            self.assertEqual(failed['rejected'], 0)
             for p in Path(tmp).iterdir():
                 if p.is_file():
                     self.assertNotIn(secret.encode(), p.read_bytes())
-            # A free-form rule may change literals, so the reviewer judges the added time limit.
-            self.assertEqual(len(requests), 4)
-            self.assertIn('добавлено: 20', json.loads(requests[3][1]['messages'][1]['content'])['local_check'][0])
+            self.assertEqual(len(requests), 2)
+            self.assertTrue(all('source' in json.loads(request[1]['messages'][1]['content']) for request in requests))
     def test_queue_survives_browser_disconnect(self):
         entered = Event()
         release = Event()

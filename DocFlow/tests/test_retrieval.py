@@ -5,6 +5,7 @@ from test_pipeline import doc, SRC, remake, heading
 from docflow.word import paragraph
 
 
+@mock.patch('docflow.checks.QUALITY_CHECKS_ENABLED', True)
 class RetrievalTests(TestCase):
     def test_base_model_does_not_match_pro_variant(self):
         from docflow.retrieval import index,search,applies_to

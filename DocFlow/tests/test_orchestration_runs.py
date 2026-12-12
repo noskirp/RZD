@@ -26,6 +26,7 @@ def routes(value, decide):
     return json.dumps(dict(routes=answer, skip=skip))
 
 
+@mock.patch('docflow.checks.QUALITY_CHECKS_ENABLED', True)
 class OrchestrationRuns(TestCase):
     def test_compose_routes_each_fragment_and_keeps_mixed_order(self):
         source = remake(SRC, [paragraph('Скорость 20 страниц в минуту.'),
@@ -46,7 +47,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'speed.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            result = c.post('/api/orchestrations', json={'sources':[ident],
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident],
                 'request':'Первый и последний фрагменты перенеси дословно, средний упрости', 'service':cfg})
             path = '/api/orchestrations/' + result.json()['id']
             ready = self.wait(c, path, ('ready','error'))
@@ -87,7 +88,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ids = [self.upload(c, 'mass.docx', first), self.upload(c, 'materials.docx', second)]
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            result = c.post('/api/orchestrations', json={'sources':ids, 'request':'Полная документация по детали Д-7', 'service':cfg})
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':ids, 'request':'Полная документация по детали Д-7', 'service':cfg})
             path = '/api/orchestrations/' + result.json()['id']
             ready = self.wait(c, path, ('ready','error'))
             self.assertEqual(ready['status'], 'ready', ready)
@@ -141,7 +142,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'speed.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Скорость', 'service':cfg})
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Скорость', 'service':cfg})
             path = '/api/orchestrations/' + result.json()['id']
             ready = self.wait(c, path, ('ready','error'))
             self.assertEqual(ready['status'], 'ready', ready)
@@ -166,7 +167,7 @@ class OrchestrationRuns(TestCase):
             raise AssertionError('No generation for direct')
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'manual.docx', source)
-            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Руководство', 'service':{'base':'http://localhost/v1', 'model':'mock'}})
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Руководство', 'service':{'base':'http://localhost/v1', 'model':'mock'}})
             ready = self.wait(c, '/api/orchestrations/'+result.json()['id'], ('ready','error'))
             self.assertEqual(ready['status'], 'ready', ready)
             first, second = ready['plan']['sections']
@@ -192,7 +193,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'backup.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Памятка: время копирования 22:00', 'service':cfg})
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Памятка: время копирования 22:00', 'service':cfg})
             path = '/api/orchestrations/' + result.json()['id']
             ready = self.wait(c, path, ('ready','error'))
             self.assertEqual(ready['status'], 'ready', ready)
@@ -238,7 +239,7 @@ class OrchestrationRuns(TestCase):
             raise AssertionError('Direct must not call generator or reviewer')
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'speed.docx', source)
-            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Перенеси сведения о скорости дословно',
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Перенеси сведения о скорости дословно',
                 'service':{'base':'http://localhost/v1','model':'mock'}})
             path = '/api/orchestrations/' + result.json()['id']
             ready = self.wait(c, path, ('ready','error'))
@@ -295,7 +296,7 @@ class OrchestrationRuns(TestCase):
                     raise AssertionError('No generation for direct')
                 with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service,'chat',chat), TestClient(app_factory(folder)) as c:
                     ident = self.upload(c,'table.docx',remake(SRC,[table]))
-                    result = c.post('/api/orchestrations',json={'sources':[ident],'request':'Перенеси '+label,
+                    result = c.post('/api/orchestrations',json={'mode':'compose', 'sources':[ident],'request':'Перенеси '+label,
                         'service':{'base':'http://localhost/v1','model':'mock'}})
                     path = '/api/orchestrations/'+result.json()['id']
                     ready = self.wait(c,path,('ready','error'))
@@ -336,9 +337,15 @@ class OrchestrationRuns(TestCase):
                 calls=[]
                 def chat(svc,system,content):
                     payload=json.loads(content);calls.append(payload)
-                    self.assertIn('documents',payload,'Full copy must never call the generator')
-                    self.assertEqual([payload['documents'][i]['position'] for i in ids],[1,2,3])
-                    return json.dumps(dict(mode='copy_full',title='Один файл',scope='Только выбранный файл',source_ids=[ids[selected]]))
+                    from docflow.orchestration_runs import QUERY_REQUEST, OUTLINE_REQUEST
+                    if system == QUERY_REQUEST:
+                        self.assertEqual([payload['documents'][i]['position'] for i in ids],[1,2,3])
+                        return json.dumps(dict(source_ids=[ids[selected]],queries=[],keywords=[],whole_documents=True))
+                    if system == OUTLINE_REQUEST:
+                        self.assertEqual(set(payload['documents']),{ids[selected]})
+                        return json.dumps(dict(title='Один файл', sections=[dict(title='Документ')]))
+                    self.assertEqual(set(payload['context']),{ids[selected]})
+                    return json.dumps(dict(routes=[dict(source=ids[selected],head=-1,rule='direct')]))
                 with mock.patch.object(Service,'chat',chat):
                     result=c.post('/api/orchestrations',json={'sources':ids,'request':f'Перенеси документ номер {selected+1} полностью','service':cfg})
                     path='/api/orchestrations/'+result.json()['id']
@@ -355,7 +362,7 @@ class OrchestrationRuns(TestCase):
                         self.assertEqual(marker in output,index==selected)
                     audit=c.get('/api/jobs/'+job+'/audit').json()['fragments']
                     self.assertEqual({e['source_id'] for r in audit for e in r['evidence']},{ids[selected]})
-                    self.assertEqual(len(calls),1)
+                    self.assertEqual(len(calls),3)
 
     def test_auto_copy_requires_valid_explicit_source_ids(self):
         cfg={'base':'http://localhost/v1','model':'mock'}
@@ -363,13 +370,13 @@ class OrchestrationRuns(TestCase):
             ident=self.upload(c,'first.docx',remake(SRC,[paragraph('Первый')]))
             for selection in (None,[],['foreign'],[ident,ident]):
                 with self.subTest(selection=selection):
-                    proposed=dict(mode='copy_full',title='Первый файл',scope='Только первый')
+                    proposed=dict(queries=['first'],keywords=[],whole_documents=True)
                     if selection is not None:proposed['source_ids']=selection
                     with mock.patch.object(Service,'chat',return_value=json.dumps(proposed)) as chat:
                         result=c.post('/api/orchestrations',json={'sources':[ident],'request':'Перенеси первый документ полностью','service':cfg})
                         ready=self.wait(c,'/api/orchestrations/'+result.json()['id'],('ready','error'))
                         self.assertEqual(ready['status'],'error',ready)
-                        self.assertEqual(chat.call_count,2)
+                        self.assertEqual(chat.call_count,1)
 
     def test_old_copy_plan_without_explicit_selection_cannot_run(self):
         with tempfile.TemporaryDirectory() as folder,mock.patch('docflow.server.Storage.queue_index'),TestClient(app_factory(folder)) as c:
@@ -391,7 +398,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', return_value=json.dumps(proposed)) as chat, TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'photo.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Перенеси фотографию оборудования', 'service':cfg})
+            result = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Перенеси фотографию оборудования', 'service':cfg})
             path = '/api/orchestrations/'+result.json()['id']
             self.assertEqual(self.wait(c, path, ('ready','error'))['status'], 'ready')
             job = c.post(path+'/run', json={'service':cfg}).json()['id']
@@ -427,7 +434,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'objects.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
-            prepared = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Перенеси сведения о скорости с таблицей и фотографией', 'service':cfg})
+            prepared = c.post('/api/orchestrations', json={'mode':'compose', 'sources':[ident], 'request':'Перенеси сведения о скорости с таблицей и фотографией', 'service':cfg})
             self.assertEqual(prepared.status_code, 202, prepared.text)
             path = '/api/orchestrations/'+prepared.json()['id']
             self.assertEqual(self.wait(c, path, ('ready','error'))['status'], 'ready')
@@ -525,7 +532,7 @@ class OrchestrationRuns(TestCase):
 
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', chat), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'product.docx', original)
-            r = c.post('/api/orchestrations', json={'sources': [ident], 'request': 'Инструкция М-120', 'service': cfg})
+            r = c.post('/api/orchestrations', json={'mode':'compose', 'sources': [ident], 'request': 'Инструкция М-120', 'service': cfg})
             self.assertEqual(r.status_code, 202, r.text)
             path = '/api/orchestrations/' + r.json()['id']
             ready = self.wait(c, path, ('ready', 'error'))
@@ -550,7 +557,7 @@ class OrchestrationRuns(TestCase):
             dict(title='Скорость', goal='Скорость М-120', queries=['Скорость М-120'])])
         with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', return_value=json.dumps(plan)) as chat, TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'pro.docx', source)
-            r = c.post('/api/orchestrations', json={'sources': [ident], 'request': 'Руководство М-120', 'service': {'base': 'http://localhost/v1', 'model': 'mock'}})
+            r = c.post('/api/orchestrations', json={'mode':'compose', 'sources': [ident], 'request': 'Руководство М-120', 'service': {'base': 'http://localhost/v1', 'model': 'mock'}})
             self.assertEqual(r.status_code, 202, r.text)
             path = '/api/orchestrations/' + r.json()['id']
             ready = self.wait(c, path, ('ready', 'error'))
@@ -568,7 +575,7 @@ class OrchestrationRuns(TestCase):
             self.assertEqual(c.post('/api/orchestrations',json={'sources':[ident],'subject':'М-120'}).status_code,400)
             for responses, expected_calls in [(['{"sections":[]}']*2, 2), (ServiceError('HTTP 401'), 1)]:
                 with mock.patch.object(Service, 'chat', side_effect=responses) as chat:
-                    result = c.post('/api/orchestrations', json={'sources': [ident], 'request': 'Подготовить документ', 'service': cfg}).json()
+                    result = c.post('/api/orchestrations', json={'mode':'compose', 'sources': [ident], 'request': 'Подготовить документ', 'service': cfg}).json()
                     failed = self.wait(c, '/api/orchestrations/'+result['id'], ('ready', 'error'))
                     self.assertEqual(failed['status'], 'error', failed)
                     self.assertEqual(chat.call_count, expected_calls)
@@ -630,7 +637,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder,mock.patch('docflow.server.Storage.queue_index'),mock.patch('docflow.retrieval.vectors',side_effect=RuntimeError('offline')),mock.patch.object(Service,'chat',chat),TestClient(app_factory(folder)) as c:
             ident=self.upload(c,'table.docx',source)
             cfg={'base':'http://localhost/v1','model':'mock'}
-            result=c.post('/api/orchestrations',json={'sources':[ident],'request':'Скорость М-120','service':cfg}).json()
+            result=c.post('/api/orchestrations',json={'mode':'compose', 'sources':[ident],'request':'Скорость М-120','service':cfg}).json()
             path='/api/orchestrations/'+result['id']
             self.assertEqual(self.wait(c,path,('ready','error'))['status'],'ready')
             job=c.post(path+'/run',json={'service':cfg}).json()['id']
@@ -664,7 +671,7 @@ class OrchestrationRuns(TestCase):
         with tempfile.TemporaryDirectory() as folder,mock.patch('docflow.server.Storage.queue_index'),mock.patch('docflow.retrieval.vectors',side_effect=RuntimeError('offline')),mock.patch.object(Service,'chat',chat),TestClient(app_factory(folder)) as c:
             source=self.upload(c,'source.docx',remake(SRC,[paragraph('Скорость 20 страниц в минуту.'),paragraph('Масса 5 кг.')]))
             cfg={'base':'http://localhost/v1','model':'mock'}
-            result=c.post('/api/orchestrations',json={'sources':[source],'request':'Подготовить документ','service':cfg}).json()
+            result=c.post('/api/orchestrations',json={'mode':'compose', 'sources':[source],'request':'Подготовить документ','service':cfg}).json()
             path='/api/orchestrations/'+result['id']
             self.assertEqual(self.wait(c,path,('ready','error'))['status'],'ready')
             c.post(path+'/run',json={'service':cfg})

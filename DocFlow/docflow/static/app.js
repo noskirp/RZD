@@ -31,6 +31,7 @@ const paths = {
   files: 'M7 6h9l4 4v12H7z M3 17V2h10',
   plus: 'M12 5v14M5 12h14',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
+  download: 'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
   links: 'm10 14 4-4m-5 0L6 13a3.5 3.5 0 0 0 5 5l3-3m-4-6 3-3a3.5 3.5 0 1 1 5 5l-3 3',
   route: 'M3 7h6q3 0 3 3v4q0 3 3 3h6m-4-4 4 4-4 4',
   x: 'm6 6 12 12M6 18 18 6',
@@ -423,6 +424,7 @@ function render() {
       }
     }).catch(report);
   } else {
+    window.DocumentEditor?.hide();
     const empty=elem('div','document-empty');
     const create=elem('button','primary','Создать документ');create.onclick=()=>createDocument();
     const upload=elem('button','','Открыть DOCX');upload.onclick=()=>$('inDst').click();
@@ -433,9 +435,7 @@ function render() {
   $('sourceCount').textContent = sources.length;
   $('overview').textContent = relCount(links.length);
   $('clearLinks').disabled = !links.length;
-  $('run').disabled = busy;
-  const buildReady = Boolean(sources.length && target && links.length && !pending && !busy);
-  $('buildDocument').disabled = !buildReady;
+  updatePlanAction();
   $('buildHint').textContent = busy ? 'Идёт сборка…' : pending ? 'Добавьте документы из схемы.' : !sources.length ? 'Добавьте исходные документы.' : !target ? 'Создайте или загрузите итоговый документ.' : !links.length ? 'Создайте план или свяжите разделы.' : 'Документ готов к сборке.';
   $('export').disabled = !target || !links.length;
   $('emptyMap').hidden = Boolean(links.length);
@@ -449,7 +449,10 @@ function render() {
   for (const [id, complete] of [['stepSources', sources.length > 0], ['stepTemplate', Boolean(target)], ['stepLinks', links.length > 0]]) {
     $(id).classList.toggle('complete', complete);
   }
-  $('addDst').lastChild.textContent = target ? 'Заменить' : 'Загрузить';
+  $('saveDocument').disabled = !target || window.WorkspaceUI?.canEdit === false;
+  $('downloadDocument').disabled = !target;
+  $('addDst').title = target ? 'Заменить документ' : 'Загрузить документ';
+  $('addDst').setAttribute('aria-label', $('addDst').title);
   $('hint').textContent = pending ? 'Добавьте документы, перечисленные в загруженной схеме.' : busy ? 'Отправляем документ на сборку…' : selected ? 'Теперь выберите раздел в шаблоне справа.' : links.length ? 'Двойной щелчок по связи открывает правило переноса.' : sources.length && target ? 'Выберите раздел слева, затем раздел в шаблоне справа.' : !sources.length ? 'Начните с исходников: добавьте один или несколько DOCX.' : 'Теперь выберите шаблон — документ с целевыми разделами.';
   drawSoon();
 }
@@ -1202,25 +1205,24 @@ async function createDocument() {
     stateChanged();
   } catch(e) {report(e);}
 }
+function canBuildFromLinks() {
+  return Boolean(sources.length && target && links.length && !pending && !$('planInput').value.trim());
+}
+function updatePlanAction() {
+  const button = $('run');
+  button.disabled = busy || !sources.length;
+  button.textContent = busy ? 'В работе…' : canBuildFromLinks() ? 'Сформировать' : 'Подготовить';
+}
 function planningTools() {
   const tools = document.querySelector('.tools');
-  $('buildDocument').onclick = generateDocument;
-  const builtin = elem('button', '', 'Шаблон РЭ');
-  builtin.onclick = async () => {
-    try {
-      target = await post('templates', {profile:'re-draft'});
-      setMappingView(false);
-      links = [];
-      stateChanged();
-      notice(target.profile.warning);
-    } catch(e) { report(e); }
-  };
-  $('run').onclick = () => window.DocumentOrchestrator.open({
+  $('planInput').addEventListener('input', updatePlanAction);
+  $('planRequest').onsubmit = e => { e.preventDefault(); if (canBuildFromLinks()) { generateDocument(); return; } window.DocumentOrchestrator.open({
+    request: $('planInput').value,
     getSources:()=>sources, getService:()=>settings,
     flush:()=>window.DocumentEditor?.flush(),
     onTemplate:doc=>{target=doc;links=[];setMappingView(false);stateChanged();},
     onStarted:async id=>{openingJob=id;await refreshJobs();$('resultsPanel').open=openingJob!==null;}
-  });
+  }); };
   const mode = elem('button','','Связи');
   mode.title='Связи разделов';mode.setAttribute('aria-label','Связи разделов');
   mode.id='mappingMode';mode.setAttribute('aria-pressed','false');
@@ -1231,10 +1233,9 @@ function planningTools() {
       render();
     } catch(e) { report(e); }
   };
-  const create=elem('button','','Новый документ');create.onclick=()=>createDocument();
-  const menu = document.querySelector('.document-menu-items');
-  menu.prepend(create, builtin);
-  menu.addEventListener('click', event => { if (event.target.closest('button')) menu.parentElement.open = false; });
+  $('newDocument').onclick=()=>createDocument();
+  $('saveDocument').onclick=async()=>{try{await window.DocumentEditor?.active?.flush();}catch(e){report(e);}};
+  $('downloadDocument').onclick=()=>window.DocumentEditor?.active?.download();
   tools.append(mode);
   const sourceToggle = document.querySelector('.mobile-source-toggle');
   const narrow = matchMedia('(max-width:650px)');

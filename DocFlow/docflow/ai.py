@@ -7,6 +7,7 @@ import random
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 import httpx
+from . import checks
 
 TASKS={'shorten':'Сожми текст примерно вдвое, сохранив условия и смысл.',
        'expand':'Раскрой исходные формулировки в 1,5–2 раза подробнее. Опирайся только на исходные сведения.',
@@ -268,6 +269,8 @@ def _reviewed_once(source,payload,service,rule=''):
     candidate = plain(service.chat(SYSTEM, json.dumps(payload, ensure_ascii=False)))
     if not candidate:
         raise ValueError('После очистки ответ модели пуст.')
+    if not checks.QUALITY_CHECKS_ENABLED:
+        return candidate
     strict = rule in STRICT_RULES
     # Values named by the user's rule (and, for free-form rules, the cited context) are not invented.
     allowed = payload.get('rule', '')

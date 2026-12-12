@@ -363,14 +363,22 @@ def finalize(target):
 
 def check_format(target):
     """Stop publication when a body paragraph violates the agreed house format."""
-    template = paragraph('')
-    for p in formatted_paragraphs(target):
-        properties = [(p.find('w:pPr/w:' + tag, NS), template.find('w:pPr/w:' + tag, NS))
-                      for tag in ('spacing', 'ind', 'jc')]
-        properties.extend((run.find('w:rPr/w:' + tag, NS), template.find('w:r/w:rPr/w:' + tag, NS))
-                          for run in p.iter(w('r')) for tag in ('rFonts', 'sz', 'szCs'))
-        if any(actual is None or actual.attrib != expected.attrib for actual, expected in properties):
-            raise ValueError('Не пройдена проверка оформления DOCX: ' + text(p)[:80])
+    # Keep the requirements independent of paragraph(), so generator bugs cannot redefine them.
+    paragraph_rules = {'spacing': {'before': '0', 'after': '0', 'line': '360', 'lineRule': 'exact'},
+                       'ind': {'left': '0', 'right': '0', 'firstLine': '709'}, 'jc': {'val': 'both'}}
+    run_rules = {'rFonts': {key: 'Times New Roman' for key in ('ascii', 'hAnsi', 'eastAsia', 'cs')},
+                 'sz': {'val': '28'}, 'szCs': {'val': '28'}}
+    for index, p in enumerate(formatted_paragraphs(target), 1):
+        for node, prefix, rules in [(p, 'pPr', paragraph_rules),
+                                    *((run, 'rPr', run_rules) for run in p.iter(w('r')))]:
+            for tag, expected in rules.items():
+                actual = node.findall(f'w:{prefix}/w:{tag}', NS)
+                attributes = {w(key): value for key, value in expected.items()}
+                if len(actual) != 1 or actual[0].attrib != attributes:
+                    found = [{E.QName(key).localname: value for key, value in element.attrib.items()}
+                             for element in actual]
+                    raise ValueError(f'Не пройдена проверка оформления DOCX: абзац {index} «{text(p)[:80]}», '
+                                     f'{tag}: ожидается {expected}, получено {found}')
 
 class Importer:
     """Copy object graphs, image relationships and styles into a separate DOCX."""
