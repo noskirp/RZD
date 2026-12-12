@@ -8,6 +8,7 @@ from threading import Thread
 import time
 from unittest import mock
 sys.path[:0]=[str(Path(__file__).resolve().parents[1])]
+from browser_support import launch, screenshot_path
 import uvicorn
 from playwright.sync_api import sync_playwright
 from docflow.server import app_factory
@@ -27,7 +28,7 @@ if __name__=='__main__':
                 time.sleep(.01)
             base=f'http://127.0.0.1:{port}'
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+                browser=launch(p)
                 page=browser.new_page(viewport={'width':1500,'height':1000})
                 errors=[];external=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
@@ -40,7 +41,7 @@ if __name__=='__main__':
                 ident=page.evaluate("JSON.parse(localStorage.getItem('docflow.workspace')).target")
                 uploaded=page.request.get(base+'/api/docs/'+ident).json()
                 print('READY',flush=True)
-                page.screenshot(path=str(Path(__file__).resolve().parents[2]/'render_check/superdoc-editor.png'),full_page=True)
+                page.screenshot(path=str(screenshot_path('superdoc-editor.png')),full_page=True)
                 print('EDITOR',page.evaluate('''()=>({toolbar:document.querySelectorAll('.superdoc-toolbar button').length, editor:!!DocumentEditor.active.superdoc.activeEditor, images:document.querySelectorAll('.superdoc-canvas img').length})'''),flush=True)
                 page.evaluate('''()=>{
                     const editor=DocumentEditor.active.superdoc.activeEditor;
@@ -86,7 +87,7 @@ if __name__=='__main__':
                 assert len(list(exported.body.iter(w('drawing'))))==1
                 page.get_by_label('История документа').select_option('0')
                 page.get_by_role('button',name='Восстановить',exact=True).click()
-                page.wait_for_function("DocumentEditor.active?.superdoc?.activeEditor && !DocumentEditor.active.superdoc.activeEditor.state.doc.textContent.includes('CELL-EDIT')",timeout=30000)
+                page.wait_for_function("document.querySelector('.superdoc-editor [role=status]')?.textContent.startsWith('Версия ') && DocumentEditor.active?.superdoc?.activeEditor && !DocumentEditor.active.superdoc.activeEditor.state.doc.textContent.includes('CELL-EDIT')",timeout=30000)
                 assert 'ПроверкаSuperDoc' not in text(Word(page.request.get(url+'/file').body()).body)
                 print('EXPORTED DOCX and RESTORED revision 0',flush=True)
                 # The actual project source is also opened and exported by the real editor.
@@ -101,7 +102,7 @@ if __name__=='__main__':
                 assert len(list(real_output.body.iter(w('drawing'))))==1
                 actual_original=Word(real_source.read_bytes())
                 assert {v for k,v in actual_original.parts.items() if k.startswith('word/media/')} <= set(real_output.parts.values())
-                page.screenshot(path=str(Path(__file__).resolve().parents[2]/'render_check/superdoc-real-source.png'),full_page=True)
+                page.screenshot(path=str(screenshot_path('superdoc-real-source.png')),full_page=True)
                 print('REAL SOURCE: 2 tables, 1 image, original image bytes preserved',flush=True)
                 assert not errors,errors
                 print('EXTERNAL',external,flush=True)

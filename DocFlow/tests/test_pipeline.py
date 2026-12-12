@@ -517,3 +517,41 @@ class JobCases(TestCase):
             finally:st.close()
 if __name__ == '__main__':
     unittest.main()
+
+
+class SignatureAndEmphasisTests(TestCase):
+    def test_inserted_text_goes_above_closing_signature(self):
+        from docflow.word import Word
+        target = remake(TEMPLATE, [heading('Гарантия'), paragraph('Текст шаблона'),
+                                   paragraph('Главный конструктор ____________ И. И. Иванов')])
+        target = Word(target.bytes())
+        self.assertEqual(text(target.anchor(0)), 'Текст шаблона')
+        only = Word(remake(TEMPLATE, [heading('Гарантия'), paragraph('Главный конструктор ____________ И. И. Иванов')]).bytes())
+        self.assertEqual(text(only.anchor(0)), 'Гарантия')
+
+    def test_check_format_reports_lost_bold_and_superscript(self):
+        from lxml import etree as E
+        from docflow.word import check_format
+        source = paragraph('Внимание! м')
+        E.SubElement(source.find('w:r/w:rPr', NS), w('b'))
+        sup = E.SubElement(source, w('r'))
+        E.SubElement(E.SubElement(sup, w('rPr')), w('vertAlign'), {w('val'): 'superscript'})
+        E.SubElement(sup, w('t')).text = '2'
+        self.assertEqual(check_format([('A → B', [source], [deepcopy(source)])]), [])
+        lost = check_format([('A → B', [source], [paragraph('Внимание! м2')])])
+        self.assertEqual(len(lost), 1)
+        self.assertIn('Потеряно оформление', lost[0])
+        self.assertIn('b', lost[0]); self.assertIn('vertAlign', lost[0])
+
+    def test_template_direct_keeps_bold_paragraph(self):
+        from lxml import etree as E
+        from docflow.word import Word
+        styled = paragraph('Внимание! Не для дыхания.')
+        E.SubElement(styled.find('w:r/w:rPr', NS), w('b'))
+        source = Word(remake(SRC, [heading('Раздел'), styled]).bytes())
+        target = remake(TEMPLATE, [heading('Раздел'), paragraph('Текст шаблона')])
+        result, warnings, audit = build({'s': source}, target, [dict(link(), source='s', head=0, target=0)], Service())
+        moved = next(p for p in Word(result).body.iter(w('p')) if text(p).startswith('Внимание!'))
+        self.assertIsNotNone(moved.find('.//'+w('b')))
+        self.assertFalse([x for x in warnings if 'Потеряно' in x], warnings)
+        self.assertEqual(audit[0]['evidence'][0]['item'], 0)

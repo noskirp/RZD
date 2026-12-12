@@ -388,7 +388,15 @@ class OrchestrationRuns(TestCase):
         source = remake(SRC, [figure, paragraph('Рисунок 1 – Фотография оборудования')])
         proposed = dict(mode='compose', title='Фотографии', sections=[
             dict(title='Оборудование', queries=['Фотография оборудования'])])
-        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', return_value=json.dumps(proposed)) as chat, TestClient(app_factory(folder)) as c:
+        seen, calls = [], []
+        def answer(svc, system, content):
+            calls.append(system)
+            value = json.loads(content)
+            if 'fragments' in value:
+                seen.extend(value['fragments'])
+                return routes(value, lambda f: ('direct', ''))
+            return json.dumps(proposed)
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', answer), TestClient(app_factory(folder)) as c:
             ident = self.upload(c, 'photo.docx', source)
             cfg = {'base':'http://localhost/v1', 'model':'mock'}
             result = c.post('/api/orchestrations', json={'sources':[ident], 'request':'Перенеси фотографию оборудования', 'service':cfg})
@@ -399,8 +407,100 @@ class OrchestrationRuns(TestCase):
             output = Word(c.get('/api/jobs/'+job+'/file').content)
             self.assertEqual(len(list(output.body.iter(w('drawing')))), 1)
             self.assertEqual(text(output.body).count('Рисунок 1 – Фотография оборудования'), 1)
-            self.assertEqual(chat.call_count, 1)  # Only the planner needs the model.
+            # The planner and one router call; the router sees the caption as an object, never rewrites it.
+            self.assertEqual(len(calls), 2)
+            self.assertTrue(seen and all(f.get('object') == 'рисунок' for f in seen), seen)
             self.assertFalse(any('Пустой перенос' in warning for warning in c.get('/api/jobs/'+job+'/audit').json()['warnings']))
+
+    def test_kept_caption_copies_table_whose_cells_were_skipped(self):
+        # A model told «direct on the caption copies the object» keeps the caption and skips the cells.
+        table = E.Element(w('tbl'))
+        for values in [('Параметр', 'Значение'), ('Рабочее давление', '10')]:
+            row = E.SubElement(table, w('tr'))
+            for value in values:
+                E.SubElement(row, w('tc')).append(paragraph(value))
+        source = remake(SRC, [heading('Технические характеристики'), paragraph('Таблица 1 – Основные параметры'), table,
+                              paragraph('Площадь площадки не менее 0,5 м.')])
+        proposed = dict(mode='compose', title='Паспорт', sections=[dict(title='Характеристики', queries=['Рабочее давление', 'Основные параметры', 'Площадь площадки'])])
+        seen = []
+        def answer(svc, system, content):
+            value = json.loads(content)
+            if 'fragments' in value:
+                seen.extend(value['fragments'])
+                return routes(value, lambda f: ('direct', '') if f.get('object') or 'Площадь' in f['quote'] else ('skip', ''))
+            return json.dumps(proposed)
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', answer), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'passport.docx', source)
+            cfg = {'base':'http://localhost/v1', 'model':'mock'}
+            path = '/api/orchestrations/'+c.post('/api/orchestrations', json={'sources':[ident], 'request':'Паспорт', 'service':cfg}).json()['id']
+            self.assertEqual(self.wait(c, path, ('ready','error'))['status'], 'ready')
+            self.assertTrue(any(f.get('object') == 'таблица' for f in seen), seen)
+            self.assertTrue(any(f['quote'] == '10' for f in seen), seen)  # cells were offered and skipped
+            job = c.post(path+'/run', json={'service':cfg}).json()['id']
+            self.assertEqual(self.wait(c, path, ('done','error'))['status'], 'done')
+            output = Word(c.get('/api/jobs/'+job+'/file').content)
+            tables = list(output.body.iter(w('tbl')))
+            self.assertEqual(len(tables), 1)
+            self.assertIn('Рабочее давление', text(tables[0]))
+            lines = [text(p) for p in output.body if p.tag == w('p') and text(p)]
+            self.assertEqual(lines.count('Таблица 1 – Основные параметры'), 1)
+            self.assertFalse(any(line in ('10', 'Рабочее давление') for line in lines), lines)  # cells not repeated as text
+            self.assertIn('Площадь площадки не менее 0,5 м.', lines)
+
+    def test_router_can_drop_a_table_found_only_by_its_caption(self):
+        table = E.Element(w('tbl'))
+        for values in [('Параметр', 'Значение'), ('Давление', '10')]:
+            row = E.SubElement(table, w('tr'))
+            for value in values:
+                E.SubElement(row, w('tc')).append(paragraph(value))
+        source = remake(SRC, [heading('Коды'), paragraph('Код E04 означает засорение фильтра.'),
+                              heading('Параметры'), paragraph('Таблица 1 – Коды и параметры'), table])
+        proposed = dict(mode='compose', title='Коды', sections=[dict(title='Коды', queries=['Коды'])])
+        def answer(svc, system, content):
+            value = json.loads(content)
+            if 'fragments' in value:
+                return routes(value, lambda f: ('skip', '') if f.get('object') else ('direct', ''))
+            return json.dumps(proposed)
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', answer), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'codes.docx', source)
+            cfg = {'base':'http://localhost/v1', 'model':'mock'}
+            path = '/api/orchestrations/'+c.post('/api/orchestrations', json={'sources':[ident], 'request':'Коды', 'service':cfg}).json()['id']
+            ready = self.wait(c, path, ('ready','error'))
+            self.assertEqual(ready['status'], 'ready', ready)
+            self.assertIn('Таблица 1 – Коды и параметры', [e['quote'] for e in ready['plan']['sections'][0]['evidence'] if e['rule'] == 'skip'])
+            job = c.post(path+'/run', json={'service':cfg}).json()['id']
+            self.assertEqual(self.wait(c, path, ('done','error'))['status'], 'done')
+            output = Word(c.get('/api/jobs/'+job+'/file').content)
+            self.assertIn('Код E04', text(output.body))
+            self.assertEqual(len(list(output.body.iter(w('tbl')))), 0)
+            self.assertNotIn('Таблица 1', text(output.body))
+
+    def test_compose_direct_keeps_run_formatting(self):
+        styled = paragraph('Внимание! Площадь 0,5 м')
+        run = styled.find(w('r'))
+        E.SubElement(E.SubElement(run, w('rPr')) if run.find(w('rPr')) is None else run.find(w('rPr')), w('b'))
+        sup = E.SubElement(styled, w('r'))
+        E.SubElement(E.SubElement(sup, w('rPr')), w('vertAlign'), {w('val'): 'superscript'})
+        E.SubElement(sup, w('t')).text = '2'
+        source = remake(SRC, [heading('Площадка'), styled])
+        proposed = dict(mode='compose', title='Площадка', sections=[dict(title='Площадка', queries=['Площадь'])])
+        def answer(svc, system, content):
+            value = json.loads(content)
+            if 'fragments' in value:
+                return routes(value, lambda f: ('direct', ''))
+            return json.dumps(proposed)
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), mock.patch('docflow.retrieval.vectors', side_effect=RuntimeError('offline')), mock.patch.object(Service, 'chat', answer), TestClient(app_factory(folder)) as c:
+            ident = self.upload(c, 'area.docx', source)
+            cfg = {'base':'http://localhost/v1', 'model':'mock'}
+            path = '/api/orchestrations/'+c.post('/api/orchestrations', json={'sources':[ident], 'request':'Площадь', 'service':cfg}).json()['id']
+            self.assertEqual(self.wait(c, path, ('ready','error'))['status'], 'ready')
+            job = c.post(path+'/run', json={'service':cfg}).json()['id']
+            self.assertEqual(self.wait(c, path, ('done','error'))['status'], 'done')
+            output = Word(c.get('/api/jobs/'+job+'/file').content)
+            moved = next(p for p in output.body.iter(w('p')) if text(p).startswith('Внимание!'))
+            self.assertEqual(text(moved), 'Внимание! Площадь 0,5 м2')
+            self.assertIsNotNone(moved.find('.//'+w('b')))
+            self.assertEqual(moved.find('.//'+w('vertAlign')).get(w('val')), 'superscript')
 
     def test_compose_copies_selected_objects_with_captions_and_image_parts(self):
         figure = deepcopy(doc(SRC).groups[1][1].value[0])
@@ -465,6 +565,57 @@ class OrchestrationRuns(TestCase):
         result = client.post('/api/docs', files={'file': (name, document.bytes())})
         self.assertEqual(result.status_code, 200, result.text)
         return result.json()['id']
+
+    def copy_full(self, files):
+        with tempfile.TemporaryDirectory() as folder, mock.patch('docflow.server.Storage.queue_index'), TestClient(app_factory(folder)) as c, \
+                mock.patch.object(Service, 'chat', side_effect=AssertionError('Full copy must not call LLM')):
+            ids = [self.upload(c, name, document) for name, document in files]
+            path = '/api/orchestrations/' + c.post('/api/orchestrations', json={'sources': ids, 'mode': 'copy_full'}).json()['id']
+            self.assertEqual(self.wait(c, path, ('ready', 'error'))['status'], 'ready')
+            job = c.post(path + '/run', json={}).json()['id']
+            self.assertEqual(self.wait(c, path, ('done', 'error'))['status'], 'done')
+            return Word(c.get('/api/jobs/' + job + '/file').content), c.get('/api/jobs/' + job + '/audit').json()['warnings']
+
+    def captioned(self, number, cell):
+        table = E.Element(w('tbl'))
+        E.SubElement(E.SubElement(E.SubElement(table, w('tr')), w('tc')), w('p')).append(paragraph(cell)[-1])
+        return [paragraph('Таблица %s – Параметры' % number), table]
+
+    def test_full_copy_of_one_file_has_no_file_name_heading(self):
+        source = remake(SRC, [heading('Идентификация'), paragraph('Текст паспорта')])
+        output, _ = self.copy_full([('01_Паспорт_КП-30_ред1.docx', source)])
+        lines = [text(p) for p in output.body.iter(w('p')) if text(p)]
+        self.assertFalse(any('Паспорт' in line or 'docx' in line for line in lines[1:]), lines)
+        self.assertEqual(lines[1:3], ['Идентификация', 'Текст паспорта'])
+
+    def test_full_copy_of_two_files_numbers_tables_through(self):
+        first = remake(SRC, [heading('Параметры'), *self.captioned(1, 'Давление 8')])
+        second = remake(SRC, [heading('Параметры'), *self.captioned(1, 'Давление 10'), *self.captioned(2, 'Масса 40')])
+        output, warnings = self.copy_full([('01_Паспорт_КП-30_ред1.docx', first), ('02_Паспорт_КП-30_ред2.docx', second)])
+        lines = [text(p) for p in output.body if p.tag == w('p') and text(p)]
+        self.assertIn('Паспорт КП-30 ред1', lines)
+        self.assertIn('Паспорт КП-30 ред2', lines)
+        self.assertFalse(any('docx' in line for line in lines), lines)
+        captions = [line for line in lines if line.startswith('Таблица')]
+        self.assertEqual(captions, ['Таблица 1 – Параметры', 'Таблица 2 – Параметры', 'Таблица 3 – Параметры'])
+        self.assertTrue(any('пронумерованы заново' in warning for warning in warnings), warnings)
+        single, warnings = self.copy_full([('one.docx', first)])
+        self.assertFalse(any('пронумерованы заново' in warning for warning in warnings), warnings)
+
+    def test_renumber_captions_only_touches_real_captions(self):
+        from docflow.word import renumber_captions
+        split = paragraph('Таблица 1 – Коды')
+        run = split.find(w('r'))
+        tail = deepcopy(run)
+        run.find(w('t')).text, tail.find(w('t')).text = 'Таблица ', '1 – Коды'
+        split.append(tail)
+        nodes = [*self.captioned(1, 'А'), paragraph('Таблица 1 – без таблицы ниже'), paragraph('Текст'),
+                 split, self.captioned(1, 'Б')[1], *self.captioned('2.1', 'В')]
+        body = E.Element(w('body'))
+        body.extend(nodes)
+        self.assertEqual(renumber_captions(body), 1)
+        self.assertEqual([text(p) for p in body if p.tag == w('p')],
+                         ['Таблица 1 – Параметры', 'Таблица 1 – без таблицы ниже', 'Текст', 'Таблица 2 – Коды', 'Таблица 2.1 – Параметры'])
 
     def test_full_copy_includes_preamble_no_heading_and_table_with_provenance(self):
         table = E.Element(w('tbl'))
@@ -711,3 +862,42 @@ class OrchestrationRuns(TestCase):
                 self.assertFalse((c.app.state.store.root/(job+'.out')).exists())
             switch(editor)
             self.assertEqual(c.get(path).status_code,403)
+
+
+class ObjectOwnersTests(TestCase):
+    """A found table is copied once, in the section that routed its cells, not again for a caption hit."""
+    def setUp(self):
+        table = E.Element(w('tbl'))
+        for values in [('Параметр', 'Значение'), ('Давление', '10')]:
+            row = E.SubElement(table, w('tr'))
+            for value in values:
+                E.SubElement(row, w('tc')).append(paragraph(value))
+        self.source = remake(SRC, [heading('Параметры'), paragraph('Таблица 1 – Параметры насоса'), table,
+                                   paragraph('Насос работает тихо.')])
+
+    def owners(self, *sections):
+        from docflow.orchestration_runs import object_owners
+        return object_owners({'s': self.source}, [dict(evidence=[dict(source_id='s', item=i, rule=r) for i, r in s]) for s in sections])
+
+    def test_caption_hit_does_not_copy_a_table_routed_elsewhere(self):
+        self.assertEqual(self.owners([(1, 'direct')], [(2, 'direct'), (2, 'direct')]), {('s', 1): 1})
+        self.assertEqual(self.owners([(2, 'custom'), (1, 'direct')], [(1, 'direct')]), {('s', 1): 0})
+
+    def test_caption_only_and_skipped_tables(self):
+        self.assertEqual(self.owners([(3, 'direct')], [(1, 'direct')]), {('s', 1): 1})
+        # The caption stands for the table: direct on it keeps the table, skip on it and every cell drops it.
+        self.assertEqual(self.owners([(1, 'direct'), (2, 'skip')]), {('s', 1): 0})
+        self.assertEqual(self.owners([(1, 'skip'), (2, 'skip')]), {('s', 1): None})
+        self.assertEqual(self.owners([(1, 'skip'), (2, 'direct')]), {('s', 1): 0})
+        self.assertEqual(self.owners([(2, 'skip')], [(1, 'direct')]), {('s', 1): 1})
+
+
+class UppercaseRequestTests(TestCase):
+    def test_negation_is_respected(self):
+        from docflow.orchestration_runs import wants_uppercase
+        for request in ['перенеси весь текст капсом', 'СДЕЛАЙ ВСЁ КАПСОМ', 'в верхнем регистре',
+                        'заглавными буквами', 'не трогай таблицы, текст капсом']:
+            self.assertTrue(wants_uppercase(request), request)
+        for request in ['перенеси документ полностью, НЕ капсом', 'без капса', 'не в верхнем регистре',
+                        'заголовки обычные, текст НЕ капсом', 'перенеси полностью']:
+            self.assertFalse(wants_uppercase(request), request)

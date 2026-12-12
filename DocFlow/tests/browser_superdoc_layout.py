@@ -8,6 +8,7 @@ from threading import Thread
 import time
 from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from browser_support import launch, screenshot_path
 import uvicorn
 from playwright.sync_api import sync_playwright
 from docflow.server import app_factory
@@ -23,7 +24,7 @@ if __name__=='__main__':
                 if server.started:break
                 time.sleep(.01)
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+                browser=launch(p)
                 page=browser.new_page(viewport={'width':1500,'height':1000})
                 errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{port}');page.wait_for_load_state('networkidle')
@@ -46,7 +47,7 @@ if __name__=='__main__':
                         if doc['x']<box['x']-2 or doc['right']>box['right']+2:failures.append(str(width)+': document clipped')
                         if abs((doc['x']+doc['right'])/2-(box['x']+box['right'])/2)>12:failures.append(str(width)+': document not centered')
                     else:failures.append(str(width)+': page selector missing')
-                    page.screenshot(path=str(Path(__file__).resolve().parents[2]/'render_check'/f'superdoc-layout-{width}.png'),full_page=True)
+                    page.screenshot(path=str(screenshot_path(f'superdoc-layout-{width}.png')),full_page=True)
                 page.set_viewport_size({'width':1500,'height':1000})
                 for trigger in ('.mobile-source-toggle','.mobile-source-toggle'):
                     page.locator(trigger).click()

@@ -147,3 +147,22 @@ class ChunkingTests(TestCase):
 def w_(tag):
     from docflow.word import w
     return w(tag)
+
+
+
+class SubjectIsNotASearchWordTests(TestCase):
+    def test_lexical_search_does_not_match_on_subject_alone(self):
+        from docflow.retrieval import index,search
+        with tempfile.TemporaryDirectory() as path:
+            store=Storage(path,1,30)
+            source=remake(SRC,[heading('Назначение'),paragraph('Паспорт компрессора КП-30 для шиномонтажа.'),
+                               heading('Масло'),paragraph('Масло меняют каждые 400 ч.')])
+            try:
+                with mock.patch.object(store,'queue_index'):
+                    entry=store.add('alice','КП-30.docx',source.bytes())
+                with mock.patch('docflow.retrieval.vectors',side_effect=RuntimeError('offline')):
+                    index(store,entry['id'],source)
+                    quotes=[r['quote'] for r in search(store,'alice',[entry['id']],'КП-30 масло',subject='КП-30')['results']]
+                    self.assertTrue(quotes)
+                    self.assertFalse(any('шиномонтаж' in q for q in quotes),quotes)
+            finally: store.close()

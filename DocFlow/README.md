@@ -118,6 +118,15 @@ node --test tests/test_scheme.cjs
 
 В Windows замените команду Python на `.venv\Scripts\python.exe`. Node.js 18+ требуется только для запуска шести тестов формата схемы. Сервер и рабочий экран обходятся без Node.js.
 
+Браузерные проверки (нужен `pip install playwright`; в Windows используется установленный Edge, иначе `python -m playwright install chromium`):
+
+```sh
+.venv/bin/python tests/run_browser.py            # все
+.venv/bin/python tests/run_browser.py smoke      # по части имени
+```
+
+Каждая проверка сама поднимает временный сервер с пустым хранилищем; `DOCFLOW_TEST_URL` направляет её на уже запущенный. Скриншоты сохраняются во временную папку `docflow-screenshots` (или в `DOCFLOW_SCREENSHOTS`), репозиторий не меняется. `DOCFLOW_HEADED=1` показывает окно браузера, `DOCFLOW_BROWSER` задаёт путь к браузеру.
+
 ## Состав проекта
 
 | Путь | Назначение |

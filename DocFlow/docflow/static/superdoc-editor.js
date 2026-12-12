@@ -22,7 +22,7 @@ window.DocumentEditor = (() => {
     let sd,state,dirty=false,mutation=0,pending,ready=false;
     const instance={root,options,ready:null,isDirty:()=>dirty||Boolean(pending),flush,get superdoc(){return sd;}};
     const setStatus=(value,error=false)=>{status.textContent=value;status.classList.toggle('save-error',error);};
-    function refreshHistory(){history.replaceChildren();for(const version of state.history){const option=el('option','Версия '+version.revision);option.value=version.revision;history.append(option);}}
+    function refreshHistory(){history.replaceChildren();for(const version of state.history){const option=el('option','Версия '+version.revision+(version.revision===state.revision?' (текущая)':''));option.value=version.revision;history.append(option);}}
     function changed(){
       if(!ready||window.WorkspaceUI?.canEdit===false)return;
       dirty=true;mutation++;setStatus('Есть изменения · нажмите «Сохранить»');
@@ -50,7 +50,9 @@ window.DocumentEditor = (() => {
     restore.onclick=async()=>{
       try{
         if(instance.isDirty())throw Error('Перед восстановлением нажмите «Сохранить».');
+        await switching?.catch(()=>{});
         const revision=history.value;
+        if(Number(revision)===state.revision)throw Error('Выберите в списке более раннюю версию.');
         const result=await json('/api/docs/'+doc.id+'/editor/restore/'+revision,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:state.revision})});
         const parent=root.parentNode;sd.destroy();root.remove();instances.delete(doc.id);active=null;instance.options.onSaved?.(result);
         if(parent)await api.show(doc,parent,instance.options);
@@ -94,22 +96,39 @@ window.DocumentEditor = (() => {
         for(const hit of result.results)output.append(el('strong',files.find(file=>file.id===hit.doc_id)?.name||hit.doc_id),el('blockquote',hit.quote));
       }catch(error){output.append(el('p',error.message));}
     };
-    instance.ready=(async()=>{
-      state=await json('/api/docs/'+doc.id+'/editor');refreshHistory();
-      const response=await fetch('/api/docs/'+doc.id+'/editor/file');if(!response.ok)throw Error('Не удалось открыть DOCX');
+    let viewing=null,switching=null; // an earlier revision shown read-only (null: the current one); its loading
+    async function mount(revision){
+      const response=await fetch('/api/docs/'+doc.id+'/editor/file'+(revision===null?'':'?revision='+revision));
+      if(!response.ok)throw Error('Не удалось открыть DOCX');
       const document=new File([await response.blob()],doc.name||'document.docx',{type:DOCX});
+      ready=false;root.setAttribute('aria-busy','true');
+      if(sd){sd.destroy();sd=null;canvas.replaceChildren();toolbar.replaceChildren();}
       await new Promise((resolve,reject)=>{
         sd=new SuperDoc({selector:canvas,toolbar:'#'+toolbar.id,document,
           contained:true,zoom:{mode:'fit-width',fitWidth:{min:10,max:100,padding:32}},
           modules:{toolbar:{responsiveToContainer:true}},
-          documentMode:window.WorkspaceUI?.canEdit===false?'viewing':'editing',
+          documentMode:revision!==null||window.WorkspaceUI?.canEdit===false?'viewing':'editing',
           user:{name:'Редактор DocFlow'},telemetry:{enabled:false},
           onReady:()=>resolve(),onEditorUpdate:changed,
           onContentError:({error})=>reject(error instanceof Error?error:Error(String(error))),
           onException:({error})=>{if(!ready)reject(error instanceof Error?error:Error(String(error)));else setStatus(String(error),true);}
         });
       });
-      ready=true;root.removeAttribute('aria-busy');setStatus('Версия '+state.revision);
+      ready=true;root.removeAttribute('aria-busy');
+    }
+    history.onchange=async()=>{
+      const revision=Number(history.value),current=revision===state.revision;
+      if(instance.isDirty()){history.value=String(viewing??state.revision);setStatus('Перед просмотром другой версии нажмите «Сохранить».',true);return;}
+      try{
+        switching=mount(current?null:revision);await switching;viewing=current?null:revision;
+        save.disabled=!current||window.WorkspaceUI?.canEdit===false;
+        setStatus(current?'Версия '+state.revision:'Просмотр версии '+revision+' · «Восстановить» сделает её текущей');
+      }catch(error){setStatus(error.message,true);}
+    };
+    instance.ready=(async()=>{
+      state=await json('/api/docs/'+doc.id+'/editor');refreshHistory();
+      await mount(null);
+      setStatus('Версия '+state.revision);
       if(window.WorkspaceUI?.canEdit===false){save.disabled=true;restore.disabled=true;}
     })();
     instance.ready.catch(error=>{setStatus(error.message,true);root.removeAttribute('aria-busy');});return instance;

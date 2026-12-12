@@ -1,13 +1,11 @@
 """Read-only check of an empty, migrated server and stale browser state."""
-import os
-from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_support import launch, screenshot_path, server
 
 
 if __name__ == '__main__':
-    url=os.environ.get('DOCFLOW_TEST_URL','http://127.0.0.1:8767')
-    with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+    with server() as url, sync_playwright() as p:
+        browser=launch(p)
         context=browser.new_context(viewport={'width':1440,'height':1000})
         context.add_cookies([{'name':'docflow_auth','value':'old-reset-session','url':url}])
         page=context.new_page()
@@ -31,7 +29,7 @@ if __name__ == '__main__':
         page.get_by_role('button',name='Создать учётную запись',exact=True).wait_for()
         page.get_by_role('button',name='Закрыть',exact=True).click()
         assert not errors,errors
-        screenshot=Path(__file__).resolve().parents[2]/'render_check'/'docflow-ready.png'
+        screenshot=screenshot_path('docflow-ready.png')
         page.screenshot(path=str(screenshot),full_page=True)
         print('Reset browser smoke passed; database remains empty')
         browser.close()

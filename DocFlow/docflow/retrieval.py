@@ -224,7 +224,11 @@ def search(store,owner,ids,query,limit=8,subject='',revisions=None):
             spans=db.execute('SELECT addresses FROM evidence_spans WHERE id=?',(row['id'],)).fetchone()
             if spans:
                 row['addresses']=json.loads(spans['addresses'])
-        words=list(dict.fromkeys(terms(query)))[:80]
+        words=list(dict.fromkeys(terms(query)))
+        # The subject is a filter (applies_to below), not a search word: OR-ed into the full-text
+        # query it matches every passage that merely names the product.
+        topical=[t for t in words if t not in set(terms(subject))] if subject else words
+        words=(topical or words)[:80]
         match=' OR '.join('"'+s.replace('"','""')+'"' for s in words)
         lexical=[r['id'] for r in db.execute(
             'SELECT id FROM evidence_fts WHERE evidence_fts MATCH ? AND id IN (SELECT id FROM evidence WHERE '+conditions+') ORDER BY bm25(evidence_fts) LIMIT 100',
